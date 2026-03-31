@@ -1,0 +1,10 @@
+docs	README.md
+docs	docs/*
+docs	src/test/docs/*
+e2e_local	contracts/*
+e2e_local	scripts/*
+e2e_local	src/*
+e2e_local	hardhat.config.js
+e2e_local	package.json
+e2e_local	package-lock.json
+e2e_local	tsconfig.json

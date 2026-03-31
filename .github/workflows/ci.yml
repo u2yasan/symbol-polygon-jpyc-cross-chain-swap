@@ -1,0 +1,95 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      run-fast: ${{ steps.classify.outputs.run_fast }}
+      run-e2e-local: ${{ steps.classify.outputs.run_e2e_local }}
+      run-docs: ${{ steps.classify.outputs.run_docs }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Classify changed paths
+        id: classify
+        shell: bash
+        run: |
+          if [[ "${{ github.event_name }}" == "pull_request" ]]; then
+            base_sha="${{ github.event.pull_request.base.sha }}"
+          else
+            base_sha="${{ github.event.before }}"
+          fi
+
+          bash scripts/classify-ci-changes.sh "${base_sha}" "${{ github.sha }}" "$GITHUB_OUTPUT"
+
+  fast:
+    needs: changes
+    if: needs.changes.outputs.run-fast == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node and install dependencies
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Typecheck
+        run: npm run check
+
+      - name: CI path classifier contract
+        run: npm run test:ci:classify
+
+      - name: Unit, contract, preflight, and CLI E2E tests
+        run: npm test
+
+  e2e-local:
+    needs: changes
+    if: needs.changes.outputs.run-e2e-local == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node and install dependencies
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Local app-layer E2E tests
+        run: npm run test:ci:e2e-local
+
+  docs:
+    needs: changes
+    if: needs.changes.outputs.run-docs == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node and install dependencies
+        uses: ./.github/actions/setup-node-npm
+
+      - name: Documentation contract tests
+        run: npm run test:ci:docs

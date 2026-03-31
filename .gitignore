@@ -1,0 +1,12 @@
+node_modules/
+data/
+.env
+.env.preflight
+.DS_Store
+.cache/
+.cache-preflight-test/
+.home/
+.home-preflight-test/
+artifacts/
+cache/
+tmp-test-*/
