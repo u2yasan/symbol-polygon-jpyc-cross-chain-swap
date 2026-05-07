@@ -2,7 +2,7 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 import { ConfigError } from '../domain/errors.js';
 import {
-  DEFAULT_ETC_MIN_CONFIRMATIONS,
+  DEFAULT_EVM_MIN_CONFIRMATIONS,
   DEFAULT_SYMBOL_MAX_ROLLBACK_BLOCKS,
   DEFAULT_SYMBOL_MIN_CONFIRMATIONS,
 } from './constants.js';
@@ -17,7 +17,7 @@ import {
 dotenv.config();
 
 const watchConfirmationBaseSchema = z.object({
-  EVM_MIN_CONFIRMATIONS: z.coerce.number().int().min(DEFAULT_ETC_MIN_CONFIRMATIONS).default(DEFAULT_ETC_MIN_CONFIRMATIONS),
+  EVM_MIN_CONFIRMATIONS: z.coerce.number().int().min(DEFAULT_EVM_MIN_CONFIRMATIONS).default(DEFAULT_EVM_MIN_CONFIRMATIONS),
   SYMBOL_MIN_CONFIRMATIONS: z.coerce.number().int().positive().default(DEFAULT_SYMBOL_MIN_CONFIRMATIONS),
   SYMBOL_MAX_ROLLBACK_BLOCKS: z.coerce.number().int().nonnegative().default(DEFAULT_SYMBOL_MAX_ROLLBACK_BLOCKS),
 });

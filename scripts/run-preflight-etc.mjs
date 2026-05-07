@@ -11,7 +11,7 @@ const PREFLIGHT_WARNING_SEVERITY_PRIORITY = {
 };
 
 const options = parseArgs(process.argv.slice(2));
-const network = options.network ?? 'etc';
+const network = options.network ?? 'polygon';
 const cachePath = process.env.HARDHAT_CACHE_PATH ?? `${process.cwd()}/cache/hardhat`;
 const homePath = process.env.PREFLIGHT_HOME ?? `${process.cwd()}/.home`;
 const xdgCachePath = process.env.PREFLIGHT_XDG_CACHE_HOME ?? `${process.cwd()}/.cache`;

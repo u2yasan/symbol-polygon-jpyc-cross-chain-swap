@@ -1,9 +1,9 @@
-# Symbol SDK + ETC ERC20 HTLC
+# Symbol SDK + Polygon JPYC HTLC
 # Minimal Cross-Chain Swap Specification
 
 ## Purpose
 
-This project implements a minimal Symbol ↔ ETC/ERC20 cross-chain swap coordinator in TypeScript.
+This project implements a minimal Symbol ↔ Polygon/JPYC cross-chain swap coordinator in TypeScript.
 
 It is an operator tool, not a production exchange backend.
 
@@ -31,7 +31,7 @@ It is an operator tool, not a production exchange backend.
 
 - HTLC smart contract source
 - token approval flow
-- automated ETC devnet setup
+- automated Polygon devnet setup
 - production monitoring
 - HSM or MPC
 - API server
@@ -127,7 +127,7 @@ Reference contract:
 
 - Private keys are command-scope environment inputs. They are not persisted in swap records.
 - `proofHex` is scrubbed on terminal states.
-- EVM finality is operator-configured through `EVM_MIN_CONFIRMATIONS` and must not go below 7 blocks for this ETC-targeted coordinator.
+- EVM finality is operator-configured through `EVM_MIN_CONFIRMATIONS` and must not go below 7 blocks for this Polygon-targeted coordinator.
 - Symbol rollback safety is operator-configured through `SYMBOL_MAX_ROLLBACK_BLOCKS`, and `SYMBOL_MIN_CONFIRMATIONS` must be at least `max(1, SYMBOL_MAX_ROLLBACK_BLOCKS)`.
 - ERC20 allowance is validated before broadcast.
 - HTLC bytecode is verified against a committed expected runtime hash before EVM mutation commands broadcast.

@@ -1,12 +1,12 @@
 import crypto from 'node:crypto';
 import {
-  DEFAULT_ETC_MIN_CONFIRMATIONS,
+  DEFAULT_EVM_MIN_CONFIRMATIONS,
   DEFAULT_EVM_REFUND_SECONDS,
   DEFAULT_SYMBOL_MAX_ROLLBACK_BLOCKS,
   DEFAULT_SYMBOL_MIN_CONFIRMATIONS,
   DEFAULT_SYMBOL_DURATION_BLOCKS,
   DEFAULT_SYMBOL_MOSAIC_ID_HEX,
-  ETC_AVERAGE_BLOCK_SECONDS,
+  EVM_AVERAGE_BLOCK_SECONDS,
   MIN_SYMBOL_PROOF_WINDOW_BLOCKS,
   SYMBOL_AVERAGE_BLOCK_SECONDS,
 } from '../config/constants.js';
@@ -44,7 +44,7 @@ export async function createSwap(
   const swapId = generateSwapId();
   const symbolDurationBlocks = input.symbolDurationBlocks ?? DEFAULT_SYMBOL_DURATION_BLOCKS;
   const evmRefundSeconds = input.evmRefundSeconds ?? DEFAULT_EVM_REFUND_SECONDS;
-  const evmMinConfirmations = env.EVM_MIN_CONFIRMATIONS ?? DEFAULT_ETC_MIN_CONFIRMATIONS;
+  const evmMinConfirmations = env.EVM_MIN_CONFIRMATIONS ?? DEFAULT_EVM_MIN_CONFIRMATIONS;
   const symbolMinConfirmations = env.SYMBOL_MIN_CONFIRMATIONS ?? DEFAULT_SYMBOL_MIN_CONFIRMATIONS;
   const symbolRollbackBlocks = env.SYMBOL_MAX_ROLLBACK_BLOCKS ?? DEFAULT_SYMBOL_MAX_ROLLBACK_BLOCKS;
 
@@ -95,7 +95,7 @@ interface TimeoutWindowOptions {
 function assertSafeTimeoutWindow(options: TimeoutWindowOptions): void {
   const symbolDurationSeconds = options.symbolDurationBlocks * SYMBOL_AVERAGE_BLOCK_SECONDS;
   const proofWindowSeconds = MIN_SYMBOL_PROOF_WINDOW_BLOCKS * SYMBOL_AVERAGE_BLOCK_SECONDS;
-  const evmFinalitySeconds = options.evmMinConfirmations * ETC_AVERAGE_BLOCK_SECONDS;
+  const evmFinalitySeconds = options.evmMinConfirmations * EVM_AVERAGE_BLOCK_SECONDS;
   const symbolRollbackConfirmationFloor = Math.max(1, options.symbolRollbackBlocks);
   const symbolPreLockFinalitySeconds = Math.max(options.symbolMinConfirmations, symbolRollbackConfirmationFloor)
     * SYMBOL_AVERAGE_BLOCK_SECONDS;

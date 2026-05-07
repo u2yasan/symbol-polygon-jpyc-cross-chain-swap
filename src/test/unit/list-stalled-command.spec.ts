@@ -8,7 +8,7 @@ import { formatCliError } from '../../cli/error.js';
 import { FileSwapStore } from '../../infra/fs-store.js';
 
 test('runListStalledCommand returns only persisted stalled retry swaps ordered by retry count and recency', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-list-stalled-command-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-list-stalled-command-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   process.env.SWAP_DATA_DIR = swapDataDir;
@@ -186,7 +186,7 @@ test('runListStalledCommand returns only persisted stalled retry swaps ordered b
 });
 
 test('runListStalledCommand reports corrupted records in errors and continues scanning', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-list-stalled-corrupt-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-list-stalled-corrupt-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   process.env.SWAP_DATA_DIR = swapDataDir;
@@ -294,7 +294,7 @@ test('runListStalledCommand reports corrupted records in errors and continues sc
 });
 
 test('runListStalledCommand applies --limit after stalled sort order', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-list-stalled-limit-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-list-stalled-limit-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   process.env.SWAP_DATA_DIR = swapDataDir;
@@ -429,7 +429,7 @@ test('runListStalledCommand applies --limit after stalled sort order', async () 
 });
 
 test('runListStalledCommand applies --updated-since to persisted stalled swaps', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-list-stalled-updated-since-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-list-stalled-updated-since-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   process.env.SWAP_DATA_DIR = swapDataDir;
@@ -563,7 +563,7 @@ test('runListStalledCommand applies --updated-since to persisted stalled swaps',
 });
 
 test('runListStalledCommand supports --count-only for monitoring payloads', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-list-stalled-count-only-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-list-stalled-count-only-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   process.env.SWAP_DATA_DIR = swapDataDir;

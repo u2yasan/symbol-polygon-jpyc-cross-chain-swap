@@ -1,7 +1,7 @@
 import type { HtlcBytecodeCheckEnv } from '../config/env.js';
 import { HtlcVerificationError, ValidationError } from '../domain/errors.js';
 import type { EvmContractBytecodeStatus, EvmHtlcClient } from '../evm/client.js';
-import { EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH } from '../evm/htlc-bytecode.js';
+import { EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH } from '../evm/htlc-bytecode.js';
 import { createPreflightWarnings, type PreflightWarning } from '../preflight/warning-codes.js';
 
 export async function checkHtlcBytecode(
@@ -30,7 +30,7 @@ export async function checkHtlcBytecode(
     rpcUrl: env.EVM_RPC_URL,
     chainId: env.EVM_CHAIN_ID,
     contractAddress: env.EVM_HTLC_CONTRACT_ADDRESS,
-    expectedBytecodeHash: EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
+    expectedBytecodeHash: EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
     actualBytecodeHash: status.actualBytecodeHash,
     warnings: createPreflightWarnings([]),
     status,

@@ -1,5 +1,5 @@
 import { network } from 'hardhat';
-import { EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH, getBytecodeHash } from '../src/evm/htlc-bytecode.js';
+import { EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH, getBytecodeHash } from '../src/evm/htlc-bytecode.js';
 import { writeJsonWithEnv } from './output-helpers.js';
 
 const connection = await network.connect();
@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   }
 
   const actualBytecodeHash = getBytecodeHash(actualBytecode);
-  const matches = actualBytecodeHash === EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH;
+  const matches = actualBytecodeHash === EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH;
 
   writeJsonWithEnv(
     {
@@ -26,7 +26,7 @@ async function main(): Promise<void> {
       contractAddress,
       deployedForVerification: args.deployLocal,
       matches,
-      expectedBytecodeHash: EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
+      expectedBytecodeHash: EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
       actualBytecodeLength: actualBytecode.length,
       actualBytecodeHash,
     },

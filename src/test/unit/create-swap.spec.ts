@@ -24,7 +24,7 @@ const env: CreateSwapEnv = {
   SWAP_DATA_DIR: './tmp-test-data',
 };
 
-test('createSwap builds an ETC/ERC20 swap record without persisting the raw preimage', async () => {
+test('createSwap builds an Polygon/JPYC swap record without persisting the raw preimage', async () => {
   const store = new FileSwapStore('./tmp-test-data');
   const clock = { now: () => new Date('2026-03-29T00:00:00.000Z') };
 

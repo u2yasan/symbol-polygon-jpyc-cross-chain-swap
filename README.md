@@ -1,10 +1,10 @@
-# Symbol ETC ERC20 Cross-Chain Swap MVP
+# Symbol Polygon JPYC Cross-Chain Swap MVP
 
 Minimal cross-chain swap proof of concept for:
 
 - Symbol `SecretLockTransaction`
 - Symbol `SecretProofTransaction`
-- Ethereum Classic compatible EVM chain
+- Polygon PoS compatible EVM chain
 - ERC20 HTLC contract
 
 This is an MVP. It is not production-safe.
@@ -31,7 +31,7 @@ Not implemented:
 
 1. Alice creates a 32-byte proof preimage and computes `HASH256(proof)`.
 2. Alice announces Symbol `SecretLock` to Bob using that hash commitment.
-3. Bob locks ERC20 on ETC/EVM using the same secret hash.
+3. Bob locks JPYC on Polygon/EVM using the same secret hash.
 4. Alice claims ERC20 on EVM, revealing the proof preimage on-chain.
 5. Bob observes the revealed proof preimage and announces Symbol `SecretProof`.
 6. Bob receives the locked Symbol asset.
@@ -43,7 +43,7 @@ Implementation note:
 - `create` aborts without writing the shared swap record if that local sidecar write fails
 - the shared swap record stores `evmRefundSeconds` at create time, but `evmRefundTimestamp` is derived only when `evm-lock` is actually broadcast
 - `create` rejects unsafe timeout pairs unless the EVM refund window can survive Symbol pre-lock finality plus EVM lock finality, and the Symbol lock window can survive the EVM refund window plus EVM claim finality plus a 20-block Symbol proof window
-- `watch` only accepts ETC-style EVM confirmation floors of at least 7 blocks, and Symbol confirmation floors of at least `max(1, SYMBOL_MAX_ROLLBACK_BLOCKS)`
+- `watch` only accepts operator-configured EVM confirmation floors of at least 7 blocks, and Symbol confirmation floors of at least `max(1, SYMBOL_MAX_ROLLBACK_BLOCKS)`
 - `evm-claim` reads that local sidecar by default, or accepts `--proof-hex <hex>` for manual recovery
 - `symbol-proof` depends on the proof preimage revealed by the confirmed EVM claim; it does not read Alice's local sidecar
 
@@ -115,11 +115,11 @@ The contract uses ERC20 `transferFrom` during `lock`. Before sending `evm-lock`,
 
 - ERC20 balance
 - ERC20 allowance
-- native ETC balance against the estimated lock gas cost
+- native POL balance against the estimated lock gas cost
 
 If any of those checks fail, `evm-lock` stops before broadcasting a transaction.
 
-Before sending `evm-claim` or `evm-refund`, the CLI also checks native ETC balance against the estimated gas cost for that transaction.
+Before sending `evm-claim` or `evm-refund`, the CLI also checks native POL balance against the estimated gas cost for that transaction.
 `evm-claim` now loads Alice's raw claim proof preimage from `SWAP_DATA_DIR/local-proofs/<swapId>.json` by default. If that sidecar is unavailable, use `--proof-hex <hex>` with an out-of-band backup of the same preimage.
 If `create` is called with `--verify-htlc-bytecode`, the CLI verifies the configured HTLC contract before writing the swap record and includes the verification result in the command output.
 The create output now also includes `evmChainId`, `evmHtlcContractAddress`, `verificationRequired`, `verificationPerformed`, and `verificationSource` so logs stay self-contained and show whether HTLC trust validation was mandatory, whether it actually ran, and whether it came from env policy, CLI flags, or both.
@@ -208,27 +208,27 @@ Manual command success JSON now mirrors the same persisted retry contract:
 - `symbol-lock`, `symbol-proof`, `evm-lock`, `evm-claim`, and `evm-refund` all include `retrySummary` and `warnings`
 - if the swap already carries a stuck retry path, those success payloads can also surface `WATCH_RETRY_STALLED`
 
-The ETC runbook documents the operator meaning of that retryable context in more detail: [`docs/etc-runbook.md#recommended-sequence`](docs/etc-runbook.md#recommended-sequence)
+The Polygon runbook documents the operator meaning of that retryable context in more detail: [`docs/polygon-runbook.md#recommended-sequence`](docs/polygon-runbook.md#recommended-sequence)
 
 Contract deployment:
 
 ```bash
 npm run deploy:mock-token:local
 npm run deploy:htlc:local
-npm run deploy:htlc:etc
+npm run deploy:htlc:polygon
 npm run preflight:local -- --amount 500000000000000000
 npm run preflight:local -- --amount 500000000000000000 --min-native-balance-wei 100000000000000000
-npm run preflight:etc -- --amount 500000000000000000
-npm run preflight:etc -- --amount 500000000000000000 --min-native-balance-wei 100000000000000000
-npm run preflight:etc -- --amount 500000000000000000 --owner-balance-share-warn-threshold-bps 9000
-npm run preflight:etc -- --amount 500000000000000000 --write-env-file .env.preflight
+npm run preflight:polygon -- --amount 500000000000000000
+npm run preflight:polygon -- --amount 500000000000000000 --min-native-balance-wei 100000000000000000
+npm run preflight:polygon -- --amount 500000000000000000 --owner-balance-share-warn-threshold-bps 9000
+npm run preflight:polygon -- --amount 500000000000000000 --write-env-file .env.preflight
 ```
 
-`deploy:htlc:etc` uses `EVM_RPC_URL` and `BOB_EVM_PRIVATE_KEY` from `.env`.
+`deploy:htlc:polygon` uses `EVM_RPC_URL` and `BOB_EVM_PRIVATE_KEY` from `.env`.
 
 `deploy:mock-token:local` deploys `MockErc20` and mints to the local Bob signer by default.
 
-`preflight:etc` runs HTLC deploy, bytecode verification, and ERC20 approval in one pass.
+`preflight:polygon` runs HTLC deploy, bytecode verification, and ERC20 approval in one pass.
 `preflight:local` does the same on ephemeral Hardhat and auto-deploys a mock token so the flow can be validated end-to-end.
 Key preflight features:
 
@@ -238,23 +238,23 @@ Key preflight features:
 
 Preflight runbook references:
 
-- warning codes and severity handling: [`docs/etc-runbook.md#warning-codes`](docs/etc-runbook.md#warning-codes)
-- failure codes, `Failure Output`, and `Operator Action`: [`docs/etc-runbook.md#error-codes`](docs/etc-runbook.md#error-codes)
-- full preflight operational details and remediation: [`docs/etc-runbook.md`](docs/etc-runbook.md)
+- warning codes and severity handling: [`docs/polygon-runbook.md#warning-codes`](docs/polygon-runbook.md#warning-codes)
+- failure codes, `Failure Output`, and `Operator Action`: [`docs/polygon-runbook.md#error-codes`](docs/polygon-runbook.md#error-codes)
+- full preflight operational details and remediation: [`docs/polygon-runbook.md`](docs/polygon-runbook.md)
 
 Deployment scripts now also print an `env` array with `.env`-ready lines.
 
 HTLC bytecode verification:
 
 ```bash
-npm run verify:htlc:bytecode:etc
+npm run verify:htlc:bytecode:polygon
 npm run verify:htlc:bytecode:local
 ```
 
 Optional override:
 
 ```bash
-npm run verify:htlc:bytecode:etc -- --address 0xHtlcAddress
+npm run verify:htlc:bytecode:polygon -- --address 0xHtlcAddress
 ```
 
 This compares on-chain runtime bytecode hash with the committed expected `EtcErc20Htlc` runtime hash.
@@ -275,13 +275,13 @@ The success output also includes top-level `expectedBytecodeHash`, `actualByteco
 ERC20 approval:
 
 ```bash
-npm run approve:erc20:etc -- --amount 500000000000000000
+npm run approve:erc20:polygon -- --amount 500000000000000000
 ```
 
 Optional overrides:
 
 ```bash
-npm run approve:erc20:etc -- \
+npm run approve:erc20:polygon -- \
   --token 0xTokenAddress \
   --spender 0xHtlcAddress \
   --amount 500000000000000000
@@ -317,7 +317,7 @@ Running `deploy:mock-token:local`, `deploy:htlc:local`, and `approve:erc20:local
 
 ## Runbooks
 
-- Real ETC RPC operation: [`docs/etc-runbook.md`](docs/etc-runbook.md)
+- Real Polygon RPC operation: [`docs/polygon-runbook.md`](docs/polygon-runbook.md)
 
 ## Environment
 
@@ -331,7 +331,7 @@ Required groups:
 - EVM actors: `ALICE_EVM_PRIVATE_KEY`, `BOB_EVM_PRIVATE_KEY`, `ALICE_EVM_ADDRESS`, `BOB_EVM_ADDRESS`
 - Runtime: `EVM_MIN_CONFIRMATIONS`, `SYMBOL_MIN_CONFIRMATIONS`, `SYMBOL_MAX_ROLLBACK_BLOCKS`, `CREATE_REQUIRE_HTLC_VERIFICATION`, `SWAP_DATA_DIR`, `LOG_LEVEL`
 
-Recommended secure runtime defaults for this ETC-targeted MVP:
+Recommended secure runtime defaults for this Polygon-targeted MVP:
 
 - `EVM_MIN_CONFIRMATIONS=7`
 - `SYMBOL_MAX_ROLLBACK_BLOCKS=40`
@@ -392,12 +392,12 @@ npm run test:unit:cli-contract
 `npm run test:e2e:local:watch-retryable` fixes the watcher-side retryable contract: after a real EVM claim transaction exists, a simulated claim-read failure must return retryable watcher context and must keep the persisted swap in `EVM_CLAIM_BROADCAST`.
 `npm run test:e2e:local:watch-retryable:symbol` fixes the same contract on the Symbol side: a temporary confirmed-transaction read failure during Symbol lock confirmation must return retryable watcher context and must keep the persisted swap in `SYMBOL_LOCK_ANNOUNCED`.
 `npm run test:e2e:local:symbol-expired` fixes the Symbol timeout contract: when EVM side never progresses and Symbol chain height passes `symbolLockConfirmedHeight + symbolDurationBlocks`, the persisted swap must move to `SYMBOL_EXPIRED`.
-`npm run test:docs` currently validates the preflight warning/error contract, the operator-facing `watch` / `status` field contract, the `list-stalled` persisted scan contract, the manual command success output contract, and the maintainer-facing CI rerun guidance between implementation-facing docs and the ETC runbook.
+`npm run test:docs` currently validates the preflight warning/error contract, the operator-facing `watch` / `status` field contract, the `list-stalled` persisted scan contract, the manual command success output contract, and the maintainer-facing CI rerun guidance between implementation-facing docs and the Polygon runbook.
 Use the `test:docs:*` namespace for narrower documentation contract checks as they are added.
 `npm run test:docs:preflight-format` is the concrete preflight warning/error format check behind that aggregate command.
-`npm run test:docs:watch-status` verifies the operator-facing `watch` and `status` field contract between README and the ETC runbook.
-`npm run test:docs:list-stalled` verifies the `list-stalled` persisted scan contract between README and the ETC runbook.
-`npm run test:docs:manual-command-output` verifies the manual command success output contract between README and the ETC runbook.
+`npm run test:docs:watch-status` verifies the operator-facing `watch` and `status` field contract between README and the Polygon runbook.
+`npm run test:docs:list-stalled` verifies the `list-stalled` persisted scan contract between README and the Polygon runbook.
+`npm run test:docs:manual-command-output` verifies the manual command success output contract between README and the Polygon runbook.
 `npm run test:docs:ci-maintainer` verifies the maintainer-facing CI rerun guidance and docs-test scope descriptions.
 `npm run test:unit:cli-contract` runs the focused CLI JSON contract tests for stdout envelopes, stderr error envelopes, presenter output ordering, `status` / `watch` / `list-stalled` command integration, and manual command success envelopes.
 GitHub Actions CI is split via [`ci.yml`](.github/workflows/ci.yml) into three jobs:
@@ -426,5 +426,5 @@ Recommended reruns by change type:
 
 - Secret hash algorithm is fixed to `HASH256` on both chains.
 - Symbol timeout must exceed the EVM refund timeout by at least 20 Symbol blocks (10 minutes at 30s blocks). `create` enforces this invariant.
-- ERC20 approval must exist before `evm-lock`. Use `approve:erc20:etc` or approve manually.
-- This repository assumes ETC-compatible JSON-RPC and a compatible HTLC ABI.
+- ERC20 approval must exist before `evm-lock`. Use `approve:erc20:polygon` or approve manually.
+- This repository assumes Polygon-compatible JSON-RPC and a compatible HTLC ABI.

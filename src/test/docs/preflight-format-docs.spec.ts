@@ -7,7 +7,7 @@ import {
   PREFLIGHT_WARNING_CODE_TO_SEVERITY,
 } from '../../preflight/warning-codes.js';
 
-const runbookPath = resolve(process.cwd(), 'docs/etc-runbook.md');
+const runbookPath = resolve(process.cwd(), 'docs/polygon-runbook.md');
 const readmePath = resolve(process.cwd(), 'README.md');
 
 const SECTION_PATTERNS = {
@@ -98,7 +98,7 @@ test('docs describe the strict metadata remediation format', () => {
   );
   assertMatches(
     readme,
-    /- failure codes, `Failure Output`, and `Operator Action`: \[`docs\/etc-runbook\.md#error-codes`\]\(docs\/etc-runbook\.md#error-codes\)/,
+    /- failure codes, `Failure Output`, and `Operator Action`: \[`docs\/polygon-runbook\.md#error-codes`\]\(docs\/polygon-runbook\.md#error-codes\)/,
     missingDocMessage('README', 'preflight runbook bullet for failure handling'),
   );
   assertMatches(

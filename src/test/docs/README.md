@@ -9,22 +9,22 @@ Current scope:
 - list-stalled persisted scan contracts
 - manual command success output contracts
 - maintainer-facing CI rerun guidance
-- README and ETC runbook wording that operators and monitoring depend on
+- README and Polygon runbook wording that operators and monitoring depend on
 
 Current `npm run test:docs` coverage is limited to preflight documentation contracts, watch/status operator field contracts, list-stalled persisted scan contracts, manual command success output contracts, and maintainer-facing CI rerun guidance.
 That scope is intentionally narrow because these outputs are the current operator and monitoring contracts most likely to break from wording drift.
-These tests currently protect the contract between wrapper stderr/stdout output, CLI operator-facing fields, README guidance, and ETC runbook wording.
+These tests currently protect the contract between wrapper stderr/stdout output, CLI operator-facing fields, README guidance, and Polygon runbook wording.
 If wrapper output changes, update the docs and these tests in the same change. Do not leave the documentation contract drifting behind the implementation.
 At minimum, rerun `npm run test:docs` whenever wrapper output, operator-facing watch/status fields, or preflight wording changes.
-Do the same when you edit the ETC runbook sections covered by these tests.
+Do the same when you edit the Polygon runbook sections covered by these tests.
 Do the same when you change maintainer-facing README guidance for CI rerun commands.
 Do the same when you change manual command success JSON wording around `retrySummary`, `warnings`, or `WATCH_RETRY_STALLED`.
 Key runbook terms used by these tests include `Preflight Flags`, `Preflight Output`, `Preflight Warnings`, `Failure Output`, `Operator Action`, `watchRecommended`, `manualActionRequired`, and `outcome=completed|refunded|expired|failed`.
-Covered ETC runbook sections currently include `Deployment` preflight subsections, `Warning Codes`, `Error Codes`, and the watch/status guidance inside `Recommended Sequence`.
+Covered Polygon runbook sections currently include `Deployment` preflight subsections, `Warning Codes`, `Error Codes`, and the watch/status guidance inside `Recommended Sequence`.
 If those section names or subsection names change, update these tests in the same change.
 Treat those section and subsection names as part of the documentation contract, not as incidental formatting.
 Changing those names is a contract change, not a cosmetic wording change.
-For preflight operations, treat the ETC runbook as the canonical source and keep the README at the level of summary plus navigation.
+For preflight operations, treat the Polygon runbook as the canonical source and keep the README at the level of summary plus navigation.
 If you are choosing between adding detail to the README or the runbook, put operational detail in the runbook and leave only summary-level guidance in the README.
 When docs coverage expands, add new `test:docs:*` commands for isolated contracts instead of folding unrelated checks into the preflight suite.
 
@@ -46,7 +46,7 @@ Rerun `npm run test:docs` when you change:
 - README wording for list-stalled persisted scan behavior
 - README wording for manual command success retry fields
 - README wording for maintainer CI rerun commands
-- ETC runbook wording in the covered sections
+- Polygon runbook wording in the covered sections
 - warning or error code names
 - preflight summary header or warning line format
 

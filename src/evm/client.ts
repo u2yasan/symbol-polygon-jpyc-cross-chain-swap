@@ -1,7 +1,7 @@
 import { Contract, Interface, JsonRpcProvider, Wallet } from 'ethers';
 import { RetryableSwapError, ValidationError } from '../domain/errors.js';
 import { htlcAbi } from './htlc-abi.js';
-import { EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH, getBytecodeHash } from './htlc-bytecode.js';
+import { EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH, getBytecodeHash } from './htlc-bytecode.js';
 
 export interface EvmChainConfig {
   rpcUrl: string;
@@ -202,8 +202,8 @@ export class EvmHtlcClient implements EvmWatcherClient {
     const status = {
       contractAddress: this.config.contractAddress,
       actualBytecodeHash,
-      expectedBytecodeHash: EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
-      matches: actualBytecodeHash === EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
+      expectedBytecodeHash: EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
+      matches: actualBytecodeHash === EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
     };
 
     if (!status.matches) {

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { HtlcVerificationError, ValidationError } from '../../domain/errors.js';
 import { checkHtlcBytecode } from '../../app/check-htlc-bytecode.js';
 import type { HtlcBytecodeCheckEnv } from '../../config/env.js';
-import { EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH } from '../../evm/htlc-bytecode.js';
+import { EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH } from '../../evm/htlc-bytecode.js';
 
 const env: HtlcBytecodeCheckEnv = {
   EVM_RPC_URL: 'http://localhost:8545',
@@ -25,7 +25,7 @@ test('checkHtlcBytecode returns verification result', async () => {
 
   assert.equal(result.chainId, 61);
   assert.equal(result.contractAddress, env.EVM_HTLC_CONTRACT_ADDRESS);
-  assert.equal(result.expectedBytecodeHash, EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH);
+  assert.equal(result.expectedBytecodeHash, EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH);
   assert.equal(result.actualBytecodeHash, '0xabc');
   assert.deepEqual(result.warnings, []);
   assert.ok(Array.isArray(result.warnings));

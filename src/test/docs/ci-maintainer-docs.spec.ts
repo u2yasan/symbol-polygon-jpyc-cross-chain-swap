@@ -29,15 +29,15 @@ test('README documents maintainer rerun commands for classifier and fast-path CI
 
   assert.match(
     readme,
-    /`npm run test:docs` currently validates the preflight warning\/error contract, the operator-facing `watch` \/ `status` field contract, the `list-stalled` persisted scan contract, the manual command success output contract, and the maintainer-facing CI rerun guidance between implementation-facing docs and the ETC runbook\./,
+    /`npm run test:docs` currently validates the preflight warning\/error contract, the operator-facing `watch` \/ `status` field contract, the `list-stalled` persisted scan contract, the manual command success output contract, and the maintainer-facing CI rerun guidance between implementation-facing docs and the Polygon runbook\./,
   );
   assert.match(
     readme,
-    /`npm run test:docs:list-stalled` verifies the `list-stalled` persisted scan contract between README and the ETC runbook\./,
+    /`npm run test:docs:list-stalled` verifies the `list-stalled` persisted scan contract between README and the Polygon runbook\./,
   );
   assert.match(
     readme,
-    /`npm run test:docs:manual-command-output` verifies the manual command success output contract between README and the ETC runbook\./,
+    /`npm run test:docs:manual-command-output` verifies the manual command success output contract between README and the Polygon runbook\./,
   );
   assert.match(
     readme,

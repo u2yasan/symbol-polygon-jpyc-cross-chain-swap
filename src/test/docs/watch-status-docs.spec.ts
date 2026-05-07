@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const runbookPath = resolve(process.cwd(), 'docs/etc-runbook.md');
+const runbookPath = resolve(process.cwd(), 'docs/polygon-runbook.md');
 const readmePath = resolve(process.cwd(), 'README.md');
 
 function readRunbook(): string {

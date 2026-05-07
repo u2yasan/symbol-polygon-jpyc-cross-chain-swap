@@ -17,7 +17,7 @@ import type {
   EvmTransactionGasStatus,
 } from '../src/evm/client.js';
 import { htlcAbi } from '../src/evm/htlc-abi.js';
-import { EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH, getBytecodeHash } from '../src/evm/htlc-bytecode.js';
+import { EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH, getBytecodeHash } from '../src/evm/htlc-bytecode.js';
 import { SystemClock } from '../src/infra/clock.js';
 import { FileLocalProofStore } from '../src/infra/fs-local-proof-store.js';
 import { FileSwapStore } from '../src/infra/fs-store.js';
@@ -107,16 +107,16 @@ export class LocalE2eEvmClient {
     }
 
     const actualBytecodeHash = getBytecodeHash(deployedBytecode);
-    if (actualBytecodeHash !== EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH) {
+    if (actualBytecodeHash !== EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH) {
       throw new ValidationError(
-        `Configured HTLC bytecode mismatch: address=${this.contractAddress} actual=${actualBytecodeHash} expected=${EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH}`,
+        `Configured HTLC bytecode mismatch: address=${this.contractAddress} actual=${actualBytecodeHash} expected=${EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH}`,
       );
     }
 
     return {
       contractAddress: this.contractAddress,
       actualBytecodeHash,
-      expectedBytecodeHash: EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
+      expectedBytecodeHash: EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
       matches: true,
     };
   }
@@ -349,7 +349,7 @@ export async function setupLocalE2eContext(ethers: {
   const [deployer, bob, alice] = await ethers.getSigners();
   assert.ok(deployer && bob && alice, 'At least three local signers are required');
 
-  const tempDir = await mkdtemp(join(tmpdir(), 'symbol-etc-e2e-'));
+  const tempDir = await mkdtemp(join(tmpdir(), 'symbol-polygon-e2e-'));
   const clock = new SystemClock();
   const store = new FileSwapStore(tempDir);
   const symbolWatcher = new FakeSymbolWatcher();

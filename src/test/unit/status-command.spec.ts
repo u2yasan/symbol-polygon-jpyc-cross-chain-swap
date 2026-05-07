@@ -7,7 +7,7 @@ import { runStatusCommand } from '../../cli/commands/status.js';
 import { FileSwapStore } from '../../infra/fs-store.js';
 
 test('runStatusCommand writes derived operator status fields in CLI envelope', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-status-command-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-status-command-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   process.env.SWAP_DATA_DIR = swapDataDir;
@@ -73,7 +73,7 @@ test('runStatusCommand writes derived operator status fields in CLI envelope', a
 });
 
 test('runStatusCommand surfaces stalled retry warning codes from persisted retry state', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-status-command-stalled-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-status-command-stalled-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   process.env.SWAP_DATA_DIR = swapDataDir;

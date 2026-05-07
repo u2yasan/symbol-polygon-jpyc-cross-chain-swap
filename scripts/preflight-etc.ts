@@ -1,7 +1,7 @@
 import { network } from 'hardhat';
 import { Interface } from 'ethers';
 import {
-  EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
+  EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
   getBytecodeHash,
 } from '../src/evm/htlc-bytecode.js';
 import {
@@ -69,10 +69,10 @@ async function main(): Promise<void> {
   }
 
   const actualBytecodeHash = getBytecodeHash(runtimeBytecode);
-  const bytecodeMatches = actualBytecodeHash === EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH;
+  const bytecodeMatches = actualBytecodeHash === EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH;
   if (!bytecodeMatches) {
     throw new Error(
-      `Configured HTLC bytecode mismatch: address=${contractAddress} actual=${actualBytecodeHash} expected=${EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH}`,
+      `Configured HTLC bytecode mismatch: address=${contractAddress} actual=${actualBytecodeHash} expected=${EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH}`,
     );
   }
 
@@ -179,7 +179,7 @@ async function main(): Promise<void> {
       approvalActualGasCostWei: approvalActualGasCostWei.toString(),
       totalEstimatedGasCostWei: totalEstimatedGasCostWei.toString(),
       totalActualGasCostWei: totalActualGasCostWei.toString(),
-      expectedBytecodeHash: EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
+      expectedBytecodeHash: EXPECTED_EVM_ERC20_HTLC_RUNTIME_BYTECODE_HASH,
       actualBytecodeHash,
       bytecodeMatches,
     },

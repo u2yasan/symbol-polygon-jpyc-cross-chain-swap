@@ -8,7 +8,7 @@ import { RetryableSwapError } from '../../domain/errors.js';
 import { FileSwapStore } from '../../infra/fs-store.js';
 
 test('runWatchCommand writes derived watcher fields and retryable context in CLI envelope', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-watch-command-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-watch-command-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   const previousEvmMinConfirmations = process.env.EVM_MIN_CONFIRMATIONS;
@@ -125,7 +125,7 @@ test('runWatchCommand writes derived watcher fields and retryable context in CLI
 });
 
 test('runWatchCommand emits stalled warning when the same retry path repeats past the threshold', async () => {
-  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-etc-watch-command-stalled-'));
+  const swapDataDir = mkdtempSync(join(tmpdir(), 'symbol-polygon-watch-command-stalled-'));
   const store = new FileSwapStore(swapDataDir);
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   const previousEvmMinConfirmations = process.env.EVM_MIN_CONFIRMATIONS;

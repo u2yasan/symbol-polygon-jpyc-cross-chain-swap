@@ -62,7 +62,7 @@ git config user.email "ci-classifier@example.com"
 mkdir -p docs src/test/docs src/app
 mkdir -p .github/workflows .github/actions/setup-node-npm
 printf 'base\n' > README.md
-printf 'base\n' > docs/etc-runbook.md
+printf 'base\n' > docs/polygon-runbook.md
 printf 'base\n' > src/test/docs/watch-status-docs.spec.ts
 printf 'base\n' > src/app/run-watchers.ts
 printf 'base\n' > .github/workflows/ci.yml
@@ -72,7 +72,7 @@ git commit -m "initial" >/dev/null
 
 run_case "README.md" "docs only change" true false true
 run_case "src/app/run-watchers.ts" "implementation change" true true false
-run_case "docs/etc-runbook.md" "runbook change" true false true
+run_case "docs/polygon-runbook.md" "runbook change" true false true
 run_case ".github/workflows/ci.yml" "workflow only change" true false false
 run_case ".github/actions/setup-node-npm/action.yml" "composite action only change" true false false
 run_case "scripts-placeholder.tmp" "unmatched change" true false false

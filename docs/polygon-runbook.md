@@ -1,16 +1,16 @@
-# ETC Runbook
+# Polygon Runbook
 
-This document is for a real ETC-compatible RPC endpoint.
+This document is for a real Polygon-compatible RPC endpoint.
 It is not the same as the local `hardhatMainnet` bootstrap flow.
 
 ## Preconditions
 
 You need all of these before starting:
 
-- a reachable ETC-compatible JSON-RPC endpoint
+- a reachable Polygon-compatible JSON-RPC endpoint
 - a deployed HTLC contract address
 - a deployed ERC20 token address
-- funded ETC account for gas
+- funded POL account for gas
 - funded ERC20 balance on Bob's EVM account
 - valid Symbol node connection and generation hash
 - correct Symbol and EVM private keys in `.env`
@@ -56,16 +56,16 @@ npm run check:contracts
 If the HTLC is not deployed yet:
 
 ```bash
-npm run deploy:htlc:etc
+npm run deploy:htlc:polygon
 ```
 
 Preferred one-pass setup:
 
 ```bash
-npm run preflight:etc -- --amount <erc20-base-units>
-npm run preflight:etc -- --amount <erc20-base-units> --min-native-balance-wei <reserve-wei>
-npm run preflight:etc -- --amount <erc20-base-units> --owner-balance-share-warn-threshold-bps <bps>
-npm run preflight:etc -- --amount <erc20-base-units> --write-env-file .env.preflight
+npm run preflight:polygon -- --amount <erc20-base-units>
+npm run preflight:polygon -- --amount <erc20-base-units> --min-native-balance-wei <reserve-wei>
+npm run preflight:polygon -- --amount <erc20-base-units> --owner-balance-share-warn-threshold-bps <bps>
+npm run preflight:polygon -- --amount <erc20-base-units> --write-env-file .env.preflight
 ```
 
 This performs all of the following in one run:
@@ -74,12 +74,12 @@ This performs all of the following in one run:
 - verifies deployed runtime bytecode against the committed expected hash
 - approves Bob's ERC20 allowance for the new HTLC
 
-If you use `preflight:etc`, you do not need to run `deploy:htlc:etc`, `verify:htlc:bytecode:etc`, and `approve:erc20:etc` separately.
+If you use `preflight:polygon`, you do not need to run `deploy:htlc:polygon`, `verify:htlc:bytecode:polygon`, and `approve:erc20:polygon` separately.
 
 ### Preflight Flags
 
 If `--write-env-file .env.preflight` is used, the emitted `.env` lines are also written to that file for direct reuse.
-If `--min-native-balance-wei` is used, preflight fails unless Bob's current ETC balance covers both the estimated preflight gas cost and the requested reserve.
+If `--min-native-balance-wei` is used, preflight fails unless Bob's current POL balance covers both the estimated preflight gas cost and the requested reserve.
 If `--owner-balance-share-warn-threshold-bps` is used, preflight marks `ownerBalanceShareWarning=true` when Bob holds at least that share of total token supply.
 If `--strict-token-metadata` is used, preflight fails when `name()`, `symbol()`, or `decimals()` cannot be read from the ERC20 contract. Without strict mode, preflight continues with `null` metadata fields and emits `TOKEN_METADATA_UNAVAILABLE`.
 If strict metadata mode fails, the wrapper also prints `Error code: PREFLIGHT_STRICT_TOKEN_METADATA_FAILED` and `Remediation: verify the ERC20 address out of band, or rerun without --strict-token-metadata only if missing token metadata is acceptable for this operation.`
@@ -108,18 +108,18 @@ Copy the emitted `env` line for:
 - `EVM_CHAIN_ID`
 
 If the ERC20 contract is not already known, stop and identify the real token contract first.
-This repository does not deploy a real ETC token for you.
+This repository does not deploy a real Polygon JPYC token for you.
 
 Verify the deployed HTLC bytecode before trusting it:
 
 ```bash
-npm run verify:htlc:bytecode:etc
+npm run verify:htlc:bytecode:polygon
 ```
 
 If you need to verify a different address than the one in `.env`:
 
 ```bash
-npm run verify:htlc:bytecode:etc -- --address <htlcAddress>
+npm run verify:htlc:bytecode:polygon -- --address <htlcAddress>
 ```
 
 If `EVM_HTLC_BYTECODE_MATCH` is not `true`, stop.
@@ -137,13 +137,13 @@ npm run cli -- check-env --for htlc-bytecode
 Before `evm-lock`, Bob must approve the HTLC contract:
 
 ```bash
-npm run approve:erc20:etc -- --amount <erc20-base-units>
+npm run approve:erc20:polygon -- --amount <erc20-base-units>
 ```
 
 Or explicitly:
 
 ```bash
-npm run approve:erc20:etc -- \
+npm run approve:erc20:polygon -- \
   --token <erc20Address> \
   --spender <htlcAddress> \
   --amount <erc20-base-units>
@@ -228,7 +228,7 @@ If multiple files are corrupt, the returned `errors[]` list is sorted by file pa
 4. Approve ERC20 if not already approved.
 
 ```bash
-npm run approve:erc20:etc -- --amount <erc20-base-units>
+npm run approve:erc20:polygon -- --amount <erc20-base-units>
 ```
 
 5. Lock ERC20 into the HTLC.
@@ -241,7 +241,7 @@ npm run cli -- evm-lock --swap-id <swapId>
 
 - Bob ERC20 balance is below the swap amount
 - Bob ERC20 allowance is below the swap amount
-- Bob ETC balance is below the estimated gas cost for the lock transaction
+- Bob POL balance is below the estimated gas cost for the lock transaction
 
 6. Poll until the EVM lock confirms.
 
@@ -295,7 +295,7 @@ npm run cli -- evm-claim --swap-id <swapId>
 npm run cli -- evm-claim --swap-id <swapId> --proof-hex <hex>
 ```
 
-`evm-claim` now fails early if Alice's ETC balance is below the estimated gas cost for the claim transaction.
+`evm-claim` now fails early if Alice's POL balance is below the estimated gas cost for the claim transaction.
 By default, `evm-claim` loads Alice's raw claim proof preimage from `SWAP_DATA_DIR/local-proofs/<swapId>.json`. Use `--proof-hex <hex>` when recovering from a lost sidecar with an out-of-band backup of the same preimage.
 
 8. Poll until the EVM claim confirms and the proof preimage is extracted.
@@ -327,7 +327,7 @@ npm run cli -- evm-refund --swap-id <swapId>
 npm run cli -- watch --swap-id <swapId>
 ```
 
-`evm-refund` now fails early if Bob's ETC balance is below the estimated gas cost for the refund transaction.
+`evm-refund` now fails early if Bob's POL balance is below the estimated gas cost for the refund transaction.
 
 If Bob never locks on EVM, do nothing on EVM.
 The Symbol lock is expected to expire.
