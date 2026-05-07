@@ -18,6 +18,7 @@ export function presentSwapRecord(record: SwapRecord): Record<string, unknown> {
     evmHtlcContractAddress: record.evmHtlcContractAddress,
     evmTokenAddress: record.evmTokenAddress,
     evmAmount: record.evmAmount,
+    evmRefundSeconds: record.evmRefundSeconds,
     evmAliceAddress: record.evmAliceAddress,
     evmBobAddress: record.evmBobAddress,
     evmRefundTimestamp: record.evmRefundTimestamp,

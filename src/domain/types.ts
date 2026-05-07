@@ -7,7 +7,7 @@ import {
   persistedErrorSchema,
   positiveIntegerStringSchema,
   prefixedHex32Schema,
-  secretHexSchema,
+  proofHexSchema,
   symbolAddressSchema,
   txHashHexSchema,
 } from './validators.js';
@@ -56,10 +56,10 @@ export const retryStateSchema = z.object({
   lastSeenAt: z.string().datetime(),
 });
 
-export const swapRecordSchema = z.object({
+const rawSwapRecordSchema = z.object({
   swapId: z.string().min(1),
   status: swapStatusSchema,
-  secretHex: secretHexSchema.optional(),
+  proofHex: proofHexSchema.optional(),
   secretHashHex: hash256HexSchema,
   evmSwapIdHex: prefixedHex32Schema,
   symbolNodeUrl: z.string().url(),
@@ -79,7 +79,8 @@ export const swapRecordSchema = z.object({
   evmHtlcContractAddress: evmAddressSchema,
   evmTokenAddress: evmAddressSchema,
   evmAmount: positiveIntegerStringSchema,
-  evmRefundTimestamp: z.number().int().positive(),
+  evmRefundSeconds: z.number().int().positive().optional(),
+  evmRefundTimestamp: z.number().int().positive().optional(),
   evmAliceAddress: evmAddressSchema,
   evmBobAddress: evmAddressSchema,
   evmLockTxHash: prefixedHex32Schema.optional(),
@@ -93,6 +94,8 @@ export const swapRecordSchema = z.object({
   error: persistedErrorSchema.optional(),
   retryState: retryStateSchema.optional(),
 });
+
+export const swapRecordSchema = rawSwapRecordSchema;
 
 export type SwapRecord = z.infer<typeof swapRecordSchema>;
 export type WatcherPhase = z.infer<typeof watcherPhaseSchema>;

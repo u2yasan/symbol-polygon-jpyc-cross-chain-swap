@@ -105,14 +105,14 @@ test('buildCommandFailureLogContext mirrors stalled retry warnings from persiste
 test('attachCommandFailureContext annotates validation errors for CLI stderr output', () => {
   const error = attachCommandFailureContext(
     new ValidationError('missing secret'),
-    'validate_secret',
+    'validate_proof',
     'EVM_HTLC_LOCKED',
     { evmChainId: 61 },
   );
 
   assert.ok(error instanceof ValidationError);
   assert.deepEqual(error.context, {
-    phase: 'validate_secret',
+    phase: 'validate_proof',
     status: 'EVM_HTLC_LOCKED',
     evmChainId: 61,
     retrySummary: {

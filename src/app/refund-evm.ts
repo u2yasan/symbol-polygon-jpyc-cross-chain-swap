@@ -21,6 +21,9 @@ export async function refundEvmSwap(
 
   try {
     phase = 'check_refund_eligibility';
+    if (current.evmRefundTimestamp === undefined) {
+      throw new ValidationError(`Swap ${swapId} does not have an EVM refund deadline because the EVM lock has not been broadcast`);
+    }
     const currentTimestamp = await evmClient.getCurrentTimestamp();
     if (currentTimestamp < current.evmRefundTimestamp) {
       throw new RetryableSwapError(

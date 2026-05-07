@@ -18,7 +18,7 @@ test('presentCreateResult includes HTLC bytecode verification result when provid
     {
       swapId: 'swap-1',
       status: 'INIT',
-      secretHex: '11'.repeat(32),
+      proofHex: '11'.repeat(32),
       secretHashHex: '22'.repeat(32),
       evmSwapIdHex: `0x${'33'.repeat(32)}`,
       symbolNodeUrl: 'http://localhost:3000',
@@ -449,7 +449,7 @@ test('presentStatusResult includes derived phase, next action, and terminal flag
   const record: SwapRecord = {
     swapId: 'swap-1',
     status: 'EVM_CLAIM_CONFIRMED',
-    secretHex: '11'.repeat(32),
+    proofHex: '11'.repeat(32),
     secretHashHex: '22'.repeat(32),
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
@@ -491,7 +491,7 @@ test('presentStatusResult distinguishes completed and failed terminal outcomes',
   const completed = presentStatusResult({
     swapId: 'swap-completed',
     status: 'COMPLETED',
-    secretHex: '11'.repeat(32),
+    proofHex: '11'.repeat(32),
     secretHashHex: '22'.repeat(32),
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
@@ -554,7 +554,7 @@ test('presentStatusResult keeps derived fields in stable key order', () => {
   const result = presentStatusResult({
     swapId: 'swap-order-status',
     status: 'EVM_CLAIM_CONFIRMED',
-    secretHex: '11'.repeat(32),
+    proofHex: '11'.repeat(32),
     secretHashHex: '22'.repeat(32),
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',

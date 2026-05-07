@@ -24,16 +24,17 @@ const { ethers } = connection;
 async function main(): Promise<void> {
   const context = await setupLocalE2eContext(ethers);
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
-        evmRefundSeconds: 120,
+        evmRefundSeconds: 3600,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,
@@ -95,7 +96,7 @@ async function main(): Promise<void> {
         );
       },
       getCurrentTimestamp: context.evmClient.getCurrentTimestamp.bind(context.evmClient),
-      extractSecretFromClaimTransaction: context.evmClient.extractSecretFromClaimTransaction.bind(context.evmClient),
+      extractProofFromClaimTransaction: context.evmClient.extractProofFromClaimTransaction.bind(context.evmClient),
     };
 
     const result = await runWatchers(

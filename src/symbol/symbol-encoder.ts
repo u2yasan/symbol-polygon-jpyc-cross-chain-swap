@@ -3,7 +3,7 @@ import crypto from 'node:crypto';
 import { ValidationError } from '../domain/errors.js';
 
 const HEX_REGEX = /^[0-9a-f]+$/;
-const SECRET_BYTES = 32;
+const PROOF_BYTES = 32;
 const SECRET_HASH_BYTES = 32;
 
 export function normalizeHex(value: string): string {
@@ -15,14 +15,16 @@ export function normalizeHex(value: string): string {
   return normalized;
 }
 
-export function validateSecretHex(secretHex: string): string {
-  const normalized = normalizeHex(secretHex);
-  if (normalized.length !== SECRET_BYTES * 2) {
-    throw new ValidationError(`Secret must be ${SECRET_BYTES} bytes`);
+export function validateProofHex(proofHex: string): string {
+  const normalized = normalizeHex(proofHex);
+  if (normalized.length !== PROOF_BYTES * 2) {
+    throw new ValidationError(`Proof must be ${PROOF_BYTES} bytes`);
   }
 
   return normalized;
 }
+
+export const validateSecretHex = validateProofHex;
 
 export function validateSecretHashHex(secretHashHex: string): string {
   const normalized = normalizeHex(secretHashHex);
@@ -33,8 +35,8 @@ export function validateSecretHashHex(secretHashHex: string): string {
   return normalized;
 }
 
-export function hash256Hex(secretHex: string): string {
-  const secret = Buffer.from(validateSecretHex(secretHex), 'hex');
-  const once = crypto.createHash('sha256').update(secret).digest();
+export function hash256Hex(proofHex: string): string {
+  const proof = Buffer.from(validateProofHex(proofHex), 'hex');
+  const once = crypto.createHash('sha256').update(proof).digest();
   return crypto.createHash('sha256').update(once).digest('hex');
 }

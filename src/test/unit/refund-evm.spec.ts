@@ -12,7 +12,7 @@ test('refundEvmSwap rejects when native gas balance is insufficient', async () =
   await store.save({
     swapId: 'swap-refund-1',
     status: 'EVM_HTLC_LOCKED',
-    secretHex: '11'.repeat(32),
+    proofHex: '11'.repeat(32),
     secretHashHex: '22'.repeat(32),
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',

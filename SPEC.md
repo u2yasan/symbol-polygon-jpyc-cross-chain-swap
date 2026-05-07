@@ -10,7 +10,9 @@ It is an operator tool, not a production exchange backend.
 ## Core Rules
 
 - Shared hash algorithm is `HASH256` only.
-- Symbol timeout must be longer than EVM refund timeout.
+- `evmRefundTimestamp` is derived at `evm-lock` broadcast time from persisted `evmRefundSeconds`.
+- `evmRefundSeconds` must exceed the Symbol pre-lock finality wait plus the EVM lock finality wait.
+- Symbol timeout must exceed the EVM refund timeout by at least the EVM claim finality wait plus 20 Symbol blocks (10 minutes at 30s blocks).
 - Refund path is mandatory.
 - Coordinator stores state, but should not be treated as a safe key vault.
 
@@ -124,9 +126,10 @@ Reference contract:
 ## Security Notes
 
 - Private keys are command-scope environment inputs. They are not persisted in swap records.
-- `secretHex` is scrubbed on terminal states.
-- No attempt is made to survive chain reorgs beyond simple confirmation counting.
-- No attempt is made to validate ERC20 allowance before broadcast.
-- No attempt is made to verify contract bytecode against an expected hash.
+- `proofHex` is scrubbed on terminal states.
+- EVM finality is operator-configured through `EVM_MIN_CONFIRMATIONS` and must not go below 7 blocks for this ETC-targeted coordinator.
+- Symbol rollback safety is operator-configured through `SYMBOL_MAX_ROLLBACK_BLOCKS`, and `SYMBOL_MIN_CONFIRMATIONS` must be at least `max(1, SYMBOL_MAX_ROLLBACK_BLOCKS)`.
+- ERC20 allowance is validated before broadcast.
+- HTLC bytecode is verified against a committed expected runtime hash before EVM mutation commands broadcast.
 
 Those are real gaps, not paperwork.

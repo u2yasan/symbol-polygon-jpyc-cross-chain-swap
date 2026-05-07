@@ -29,19 +29,22 @@ async function main(): Promise<void> {
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   const previousEvmMinConfirmations = process.env.EVM_MIN_CONFIRMATIONS;
   const previousSymbolMinConfirmations = process.env.SYMBOL_MIN_CONFIRMATIONS;
+  const previousSymbolMaxRollbackBlocks = process.env.SYMBOL_MAX_ROLLBACK_BLOCKS;
   let output = '';
   const originalWrite = process.stdout.write;
 
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    const proofHex = created.proofHex;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,
@@ -80,9 +83,19 @@ async function main(): Promise<void> {
     ));
     assert.equal(record.status, 'EVM_HTLC_CONFIRMED');
 
-    record = await claimEvmSwap(record.swapId, context.store, context.evmClient as never, context.clock, ALICE_EVM_PRIVATE_KEY);
+    record = await claimEvmSwap(
+      record.swapId,
+      context.store,
+      context.evmClient as never,
+      context.clock,
+      ALICE_EVM_PRIVATE_KEY,
+      async () => proofHex,
+    );
     assert.equal(record.status, 'EVM_CLAIM_BROADCAST');
     assert.ok(record.evmClaimTxHash);
+    for (let i = 0; i < 6; i += 1) {
+      await ethers.provider.send('evm_mine', []);
+    }
 
     const retryableEvmClient = {
       assertExpectedContractBytecode: context.evmClient.assertExpectedContractBytecode.bind(context.evmClient),
@@ -95,7 +108,7 @@ async function main(): Promise<void> {
       refund: context.evmClient.refund.bind(context.evmClient),
       isTransactionConfirmed: context.evmClient.isTransactionConfirmed.bind(context.evmClient),
       getCurrentTimestamp: context.evmClient.getCurrentTimestamp.bind(context.evmClient),
-      async extractSecretFromClaimTransaction(txHash: string): Promise<string> {
+      async extractProofFromClaimTransaction(txHash: string): Promise<string> {
         throw new RetryableSwapError(
           'EVM_CLAIM_READ_UNAVAILABLE',
           `Unable to read claim transaction ${txHash}: simulated cli watch stalled e2e read failure`,
@@ -128,8 +141,9 @@ async function main(): Promise<void> {
     );
 
     process.env.SWAP_DATA_DIR = context.tempDir;
-    process.env.EVM_MIN_CONFIRMATIONS = '1';
-    process.env.SYMBOL_MIN_CONFIRMATIONS = '1';
+    process.env.EVM_MIN_CONFIRMATIONS = '7';
+    process.env.SYMBOL_MIN_CONFIRMATIONS = '40';
+    process.env.SYMBOL_MAX_ROLLBACK_BLOCKS = '40';
 
     process.stdout.write = ((chunk: string | Uint8Array) => {
       output += String(chunk);
@@ -161,6 +175,11 @@ async function main(): Promise<void> {
       delete process.env.SYMBOL_MIN_CONFIRMATIONS;
     } else {
       process.env.SYMBOL_MIN_CONFIRMATIONS = previousSymbolMinConfirmations;
+    }
+    if (previousSymbolMaxRollbackBlocks === undefined) {
+      delete process.env.SYMBOL_MAX_ROLLBACK_BLOCKS;
+    } else {
+      process.env.SYMBOL_MAX_ROLLBACK_BLOCKS = previousSymbolMaxRollbackBlocks;
     }
     await context.cleanup();
   }

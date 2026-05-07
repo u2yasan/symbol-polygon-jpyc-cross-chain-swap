@@ -21,15 +21,15 @@ async function main(): Promise<void> {
   const originalWrite = process.stderr.write;
 
   try {
-    const record = await createSwap(
+    const { record } = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    await context.store.save(record);
 
     process.env.SWAP_DATA_DIR = '';
     process.stderr.write = ((chunk: string | Uint8Array) => {

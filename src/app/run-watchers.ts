@@ -8,9 +8,11 @@ import type { Clock } from '../infra/clock.js';
 import { createModuleLogger } from '../infra/logger.js';
 import type { SwapStore } from '../infra/swap-store.js';
 import { RetryableSwapError } from '../domain/errors.js';
+import { ValidationError } from '../domain/errors.js';
 import { markSwapFailed } from './fail-swap.js';
 import { buildRetrySummary, getRetryWarnings, RETRY_STALLED_THRESHOLD } from './retry-summary.js';
 import { scrubSensitiveFields } from './sensitive-fields.js';
+import { hash256Hex } from '../symbol/symbol-encoder.js';
 
 export interface RunWatchersOptions {
   swapId: string;
@@ -232,12 +234,15 @@ async function handleEvmClaimConfirmation(
     return record;
   }
 
-  const secretHex = await evmClient.extractSecretFromClaimTransaction(record.evmClaimTxHash);
+  const proofHex = await evmClient.extractProofFromClaimTransaction(record.evmClaimTxHash);
+  if (hash256Hex(proofHex) !== record.secretHashHex) {
+    throw new ValidationError('Revealed EVM claim proof does not match the expected swap secret hash');
+  }
   const nextRecord = transitionSwapRecord(
     record,
     'EVM_CLAIM_CONFIRMED',
     {
-      secretHex,
+      proofHex,
       evmClaimConfirmedBlock: confirmed.blockNumber,
       error: undefined,
       retryState: undefined,

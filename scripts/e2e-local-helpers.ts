@@ -19,6 +19,7 @@ import type {
 import { htlcAbi } from '../src/evm/htlc-abi.js';
 import { EXPECTED_ETC_ERC20_HTLC_RUNTIME_BYTECODE_HASH, getBytecodeHash } from '../src/evm/htlc-bytecode.js';
 import { SystemClock } from '../src/infra/clock.js';
+import { FileLocalProofStore } from '../src/infra/fs-local-proof-store.js';
 import { FileSwapStore } from '../src/infra/fs-store.js';
 import type { SignedSymbolTransaction } from '../src/symbol/symbol-client.js';
 import type { SymbolWatcherClient } from '../src/symbol/symbol-watcher.js';
@@ -84,6 +85,10 @@ export class FakeSymbolWatcher implements SymbolWatcherClient {
   public async getChainHeight(): Promise<number> {
     return this.chainHeight;
   }
+}
+
+export function createLocalProofStore(dataDir: string): FileLocalProofStore {
+  return new FileLocalProofStore(dataDir);
 }
 
 export class LocalE2eEvmClient {
@@ -180,13 +185,13 @@ export class LocalE2eEvmClient {
   }
 
   public async getClaimPrerequisiteStatus(
-    params: EvmTransactionGasPrerequisites & Pick<EvmClaimParams, 'swapIdHex' | 'secretHex'>,
+    params: EvmTransactionGasPrerequisites & Pick<EvmClaimParams, 'swapIdHex' | 'proofHex'>,
   ): Promise<EvmTransactionGasStatus> {
     const signer = this.requireSigner(params.signerPrivateKey);
     const contract = new Contract(this.contractAddress, htlcInterface, signer);
     return this.getGasStatus(
       params.ownerAddress,
-      contract.claim.estimateGas(params.swapIdHex, `0x${params.secretHex}`),
+      contract.claim.estimateGas(params.swapIdHex, `0x${params.proofHex}`),
     );
   }
 
@@ -215,7 +220,7 @@ export class LocalE2eEvmClient {
   public async claim(params: EvmClaimParams): Promise<string> {
     const signer = this.requireSigner(params.signerPrivateKey);
     const contract = new Contract(this.contractAddress, htlcInterface, signer);
-    const transaction = await contract.claim(params.swapIdHex, `0x${params.secretHex}`);
+    const transaction = await contract.claim(params.swapIdHex, `0x${params.proofHex}`);
     return transaction.hash;
   }
 
@@ -255,7 +260,7 @@ export class LocalE2eEvmClient {
     return Number(block.timestamp);
   }
 
-  public async extractSecretFromClaimTransaction(txHash: string): Promise<string> {
+  public async extractProofFromClaimTransaction(txHash: string): Promise<string> {
     const transaction = await this.provider.getTransaction(txHash);
     if (!transaction?.data) {
       throw new RetryableSwapError('EVM_CLAIM_NOT_FOUND', `Claim transaction not found: ${txHash}`);
@@ -380,6 +385,9 @@ export async function setupLocalE2eContext(ethers: {
     EVM_ERC20_TOKEN_ADDRESS: tokenAddress,
     ALICE_EVM_ADDRESS: alice.address.toLowerCase(),
     BOB_EVM_ADDRESS: bob.address.toLowerCase(),
+    EVM_MIN_CONFIRMATIONS: 7,
+    SYMBOL_MIN_CONFIRMATIONS: 40,
+    SYMBOL_MAX_ROLLBACK_BLOCKS: 40,
     CREATE_REQUIRE_HTLC_VERIFICATION: false,
     SWAP_DATA_DIR: tempDir,
   };

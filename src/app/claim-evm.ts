@@ -5,8 +5,11 @@ import type { SwapRecord } from '../domain/types.js';
 import type { Clock } from '../infra/clock.js';
 import { createModuleLogger } from '../infra/logger.js';
 import type { SwapStore } from '../infra/swap-store.js';
+import { hash256Hex, validateProofHex } from '../symbol/symbol-encoder.js';
 import { attachCommandFailureContext, buildCommandFailureLogContext } from './command-failure-log.js';
 import { markSwapFailed } from './fail-swap.js';
+
+type ClaimProofResolver = (record: SwapRecord) => Promise<string>;
 
 export async function claimEvmSwap(
   swapId: string,
@@ -14,15 +17,19 @@ export async function claimEvmSwap(
   evmClient: EvmHtlcClient,
   clock: Clock,
   alicePrivateKey: string,
+  resolveProofHex: ClaimProofResolver,
 ): Promise<SwapRecord> {
   let current = await store.load(swapId);
   const logger = createModuleLogger('app.claim-evm', swapId);
-  let phase = 'validate_secret';
+  let phase = 'load_claim_proof';
 
   try {
-    phase = 'validate_secret';
-    if (!current.secretHex) {
-      throw new ValidationError('Swap record is missing the secret required for EVM claim');
+    phase = 'load_claim_proof';
+    const resolvedProofHex = await resolveProofHex(current);
+    phase = 'validate_proof';
+    const proofHex = validateProofHex(resolvedProofHex);
+    if (hash256Hex(proofHex) !== current.secretHashHex) {
+      throw new ValidationError('Local claim proof material does not match the swap secret hash');
     }
 
     phase = 'verify_htlc_bytecode';
@@ -34,7 +41,7 @@ export async function claimEvmSwap(
       ownerAddress,
       signerPrivateKey: alicePrivateKey,
       swapIdHex: current.evmSwapIdHex,
-      secretHex: current.secretHex,
+      proofHex,
     });
     if (!prerequisites.hasEnoughNativeGas) {
       throw new ValidationError(
@@ -49,7 +56,7 @@ export async function claimEvmSwap(
       contractAddress: current.evmHtlcContractAddress,
       signerPrivateKey: alicePrivateKey,
       swapIdHex: current.evmSwapIdHex,
-      secretHex: current.secretHex,
+      proofHex,
     });
 
     current = transitionSwapRecord(

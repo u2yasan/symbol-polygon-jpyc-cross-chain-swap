@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { claimEvmSwap } from '../../app/claim-evm.js';
 import { FileSwapStore } from '../../infra/fs-store.js';
 import { ValidationError } from '../../domain/errors.js';
+import { hash256Hex } from '../../symbol/symbol-encoder.js';
 
 test('claimEvmSwap rejects when native gas balance is insufficient', async () => {
   const store = new FileSwapStore('./tmp-test-claim-evm-native');
@@ -12,8 +13,8 @@ test('claimEvmSwap rejects when native gas balance is insufficient', async () =>
   await store.save({
     swapId: 'swap-claim-1',
     status: 'EVM_HTLC_LOCKED',
-    secretHex: '11'.repeat(32),
-    secretHashHex: '22'.repeat(32),
+    proofHex: '11'.repeat(32),
+    secretHashHex: hash256Hex('11'.repeat(32)),
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -64,7 +65,15 @@ test('claimEvmSwap rejects when native gas balance is insufficient', async () =>
   };
 
   await assert.rejects(
-    () => claimEvmSwap('swap-claim-1', store, evmClient as never, clock, '0x' + '55'.repeat(32)),
+    () =>
+      claimEvmSwap(
+        'swap-claim-1',
+        store,
+        evmClient as never,
+        clock,
+        '0x' + '55'.repeat(32),
+        async () => '11'.repeat(32),
+      ),
     (error: unknown) =>
       error instanceof ValidationError
       && error.message.includes('Insufficient native gas balance for claim'),

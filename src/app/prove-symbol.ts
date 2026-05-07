@@ -26,9 +26,9 @@ export async function proveSymbolSwap(
   try {
     phase = 'validate_inputs';
     const symbolPrivateKey = runtimeSymbolPrivateKey;
-    const secretHex = current.secretHex;
-    if (!symbolPrivateKey || !secretHex) {
-      throw new ValidationError('Symbol proof requires a private key and secret');
+    const proofHex = current.proofHex;
+    if (!symbolPrivateKey || !proofHex) {
+      throw new ValidationError('Symbol proof requires a private key and the revealed EVM claim proof');
     }
 
     phase = 'announce_proof';
@@ -40,7 +40,7 @@ export async function proveSymbolSwap(
       privateKey: symbolPrivateKey,
       recipientAddress: current.symbolRecipientAddress,
       secretHashHex: current.secretHashHex,
-      secretHex,
+      proofHex,
     });
 
     current = transitionSwapRecord(

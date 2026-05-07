@@ -4,7 +4,7 @@ export const symbolAddressSchema = z.string().regex(/^[A-Z2-7]{39}$/);
 export const normalizedSymbolAddressSchema = z.string().transform((value) => value.toUpperCase()).pipe(symbolAddressSchema);
 
 export const positiveIntegerStringSchema = z.string().regex(/^[1-9][0-9]*$/);
-export const secretHexSchema = z.string().regex(/^[0-9a-f]{64}$/);
+export const proofHexSchema = z.string().regex(/^[0-9a-f]{64}$/);
 export const hash256HexSchema = z.string().regex(/^[0-9a-f]{64}$/);
 export const mosaicIdHexSchema = z.string().regex(/^[0-9a-f]{16}$/);
 export const txHashHexSchema = z.string().regex(/^[0-9a-f]{64}$/);

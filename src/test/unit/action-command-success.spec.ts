@@ -10,13 +10,14 @@ import { runEvmClaimCommand } from '../../cli/commands/evm-claim.js';
 import { runEvmRefundCommand } from '../../cli/commands/evm-refund.js';
 import { runSymbolProofCommand } from '../../cli/commands/symbol-proof.js';
 import type { SwapRecord } from '../../domain/types.js';
+import { hash256Hex } from '../../symbol/symbol-encoder.js';
 
 function baseRecord(overrides: Partial<SwapRecord> = {}): SwapRecord {
   return {
     swapId: 'swap-1',
     status: 'INIT',
-    secretHex: '11'.repeat(32),
-    secretHashHex: '22'.repeat(32),
+    proofHex: '11'.repeat(32),
+    secretHashHex: hash256Hex('11'.repeat(32)),
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -31,6 +32,7 @@ function baseRecord(overrides: Partial<SwapRecord> = {}): SwapRecord {
     evmHtlcContractAddress: '0x1111111111111111111111111111111111111111',
     evmTokenAddress: '0x2222222222222222222222222222222222222222',
     evmAmount: '500',
+    evmRefundSeconds: 3600,
     evmRefundTimestamp: 1000,
     evmAliceAddress: '0x3333333333333333333333333333333333333333',
     evmBobAddress: '0x4444444444444444444444444444444444444444',
@@ -190,6 +192,16 @@ test('runEvmClaimCommand includes retry warning context in success envelope', as
           ALICE_EVM_PRIVATE_KEY: '0x' + '66'.repeat(32),
         } as never),
         createStore: (dir: string) => new FileSwapStore(dir),
+        createProofStore: () => ({
+          async loadProof() {
+            return '11'.repeat(32);
+          },
+          async saveProof() {},
+          async deleteProof() {},
+          getPath() {
+            return '/tmp/secret.json';
+          },
+        }) as never,
         createEvmClient: () => ({
           async assertExpectedContractBytecode() {},
           async getSignerAddress() {

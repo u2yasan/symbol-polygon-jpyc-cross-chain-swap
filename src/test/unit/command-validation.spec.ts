@@ -38,8 +38,17 @@ test('claimEvmSwap rejects missing secret as validation error', async () => {
   });
 
   await assert.rejects(
-    claimEvmSwap('swap-claim-missing-secret', store, {} as never, clock, '0x' + '55'.repeat(32)),
-    (error: unknown) => error instanceof ValidationError && error.message.includes('missing the secret'),
+    claimEvmSwap(
+      'swap-claim-missing-secret',
+      store,
+      {} as never,
+      clock,
+      '0x' + '55'.repeat(32),
+      async () => {
+        throw new ValidationError('Local claim proof material is missing for swap swap-claim-missing-secret');
+      },
+    ),
+    (error: unknown) => error instanceof ValidationError && error.message.includes('Local claim proof material is missing'),
   );
 });
 
@@ -111,6 +120,6 @@ test('proveSymbolSwap rejects missing key or secret as validation error', async 
 
   await assert.rejects(
     proveSymbolSwap('swap-symbol-proof-missing-input', store, clock),
-    (error: unknown) => error instanceof ValidationError && error.message.includes('requires a private key and secret'),
+    (error: unknown) => error instanceof ValidationError && error.message.includes('requires a private key and the revealed EVM claim proof'),
   );
 });

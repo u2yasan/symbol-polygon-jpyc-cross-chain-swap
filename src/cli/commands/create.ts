@@ -13,11 +13,13 @@ import { createCliClock } from '../clock.js';
 import { createCliEvmClient } from '../evm.js';
 import { writeCommandResult } from '../output.js';
 import { presentCreateResult } from '../presenters.js';
+import { createCliLocalProofStore } from '../proof-store.js';
 import { createCliStore } from '../store.js';
 
 export interface CreateCommandDependencies {
   loadEnv: typeof loadCreateSwapEnv;
   createStore: typeof createCliStore;
+  createProofStore: typeof createCliLocalProofStore;
   createClock: typeof createCliClock;
   createEvmClient: typeof createCliEvmClient;
 }
@@ -25,6 +27,7 @@ export interface CreateCommandDependencies {
 const defaultCreateCommandDependencies: CreateCommandDependencies = {
   loadEnv: loadCreateSwapEnv,
   createStore: createCliStore,
+  createProofStore: createCliLocalProofStore,
   createClock: createCliClock,
   createEvmClient: createCliEvmClient,
 };
@@ -36,6 +39,7 @@ export async function runCreateCommand(
   const options = parseFlagArgs(args);
   const env = dependencies.loadEnv();
   const store = dependencies.createStore(env.SWAP_DATA_DIR);
+  const proofStore = dependencies.createProofStore(env.SWAP_DATA_DIR);
   const verificationSource = getHtlcVerificationSource(options, env.CREATE_REQUIRE_HTLC_VERIFICATION);
   const verifyHtlcBytecode = verificationSource !== 'none';
 
@@ -47,19 +51,21 @@ export async function runCreateCommand(
     )
     : undefined;
 
-  const record = await createSwap(
+  const { record, proofHex } = await createSwap(
     {
       symbolAmountRelative: requirePositiveIntegerStringArg(options, 'symbol-amount'),
       erc20Amount: requirePositiveIntegerStringArg(options, 'erc20-amount'),
       symbolRecipientAddress: optionalSymbolAddressArg(options, 'symbol-recipient'),
+      symbolDurationBlocks: optionalNumberArg(options, 'symbol-duration-blocks'),
       evmAliceAddress: requireOptionalAddress(options, 'evm-alice-address'),
       evmBobAddress: requireOptionalAddress(options, 'evm-bob-address'),
       evmRefundSeconds: optionalNumberArg(options, 'evm-refund-seconds'),
     },
     env,
-    store,
     dependencies.createClock(),
   );
+  await proofStore.saveProof(record.swapId, proofHex);
+  await store.save(record);
 
   writeCommandResult(
     'create',

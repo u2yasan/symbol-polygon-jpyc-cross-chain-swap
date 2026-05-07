@@ -25,15 +25,17 @@ const { ethers } = connection;
 async function main(): Promise<void> {
   const context = await setupLocalE2eContext(ethers);
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    const proofHex = created.proofHex;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,
@@ -72,7 +74,14 @@ async function main(): Promise<void> {
     ));
     assert.equal(record.status, 'EVM_HTLC_CONFIRMED');
 
-    record = await claimEvmSwap(record.swapId, context.store, context.evmClient as never, context.clock, ALICE_EVM_PRIVATE_KEY);
+    record = await claimEvmSwap(
+      record.swapId,
+      context.store,
+      context.evmClient as never,
+      context.clock,
+      ALICE_EVM_PRIVATE_KEY,
+      async () => proofHex,
+    );
     assert.equal(record.status, 'EVM_CLAIM_BROADCAST');
     assert.ok(record.evmClaimTxHash);
 
@@ -87,7 +96,7 @@ async function main(): Promise<void> {
       refund: context.evmClient.refund.bind(context.evmClient),
       isTransactionConfirmed: context.evmClient.isTransactionConfirmed.bind(context.evmClient),
       getCurrentTimestamp: context.evmClient.getCurrentTimestamp.bind(context.evmClient),
-      async extractSecretFromClaimTransaction(txHash: string): Promise<string> {
+      async extractProofFromClaimTransaction(txHash: string): Promise<string> {
         throw new RetryableSwapError(
           'EVM_CLAIM_READ_UNAVAILABLE',
           `Unable to read claim transaction ${txHash}: simulated e2e watcher read failure`,
@@ -123,7 +132,7 @@ async function main(): Promise<void> {
 
     assert.equal(persisted.status, 'EVM_CLAIM_BROADCAST');
     assert.equal(persisted.error, undefined);
-    assert.equal(persisted.secretHex?.length, 64);
+    assert.equal(persisted.proofHex, undefined);
     assert.equal(aliceBalance.toString(), ERC20_AMOUNT);
     assert.equal(htlcBalance.toString(), '0');
 

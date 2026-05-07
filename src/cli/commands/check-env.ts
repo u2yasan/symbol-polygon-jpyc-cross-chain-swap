@@ -6,7 +6,7 @@ import { parseFlagArgs, requireStringArg } from '../args.js';
 import { writeCommandResult } from '../output.js';
 
 const targets = {
-  create: { keys: ['SYMBOL_NODE_URL', 'SYMBOL_GENERATION_HASH', 'SYMBOL_EPOCH_ADJUSTMENT', 'SYMBOL_NETWORK_TYPE', 'BOB_SYMBOL_ADDRESS', 'EVM_RPC_URL', 'EVM_CHAIN_ID', 'EVM_HTLC_CONTRACT_ADDRESS', 'EVM_ERC20_TOKEN_ADDRESS', 'ALICE_EVM_ADDRESS', 'BOB_EVM_ADDRESS', 'SWAP_DATA_DIR'], load: loadCreateSwapEnv },
+  create: { keys: ['SYMBOL_NODE_URL', 'SYMBOL_GENERATION_HASH', 'SYMBOL_EPOCH_ADJUSTMENT', 'SYMBOL_NETWORK_TYPE', 'BOB_SYMBOL_ADDRESS', 'EVM_RPC_URL', 'EVM_CHAIN_ID', 'EVM_HTLC_CONTRACT_ADDRESS', 'EVM_ERC20_TOKEN_ADDRESS', 'ALICE_EVM_ADDRESS', 'BOB_EVM_ADDRESS', 'EVM_MIN_CONFIRMATIONS', 'SYMBOL_MIN_CONFIRMATIONS', 'SYMBOL_MAX_ROLLBACK_BLOCKS', 'SWAP_DATA_DIR'], load: loadCreateSwapEnv },
   'htlc-bytecode': { keys: ['EVM_RPC_URL', 'EVM_CHAIN_ID', 'EVM_HTLC_CONTRACT_ADDRESS'], load: loadHtlcBytecodeCheckEnv },
   status: { keys: ['SWAP_DATA_DIR'], load: loadStoreEnv },
   'symbol-lock': { keys: ['ALICE_SYMBOL_PRIVATE_KEY', 'SWAP_DATA_DIR'], load: loadSymbolLockEnv },
@@ -14,7 +14,7 @@ const targets = {
   'evm-lock': { keys: ['EVM_RPC_URL', 'EVM_CHAIN_ID', 'EVM_HTLC_CONTRACT_ADDRESS', 'BOB_EVM_PRIVATE_KEY', 'SWAP_DATA_DIR'], load: loadEvmLockEnv },
   'evm-claim': { keys: ['EVM_RPC_URL', 'EVM_CHAIN_ID', 'EVM_HTLC_CONTRACT_ADDRESS', 'ALICE_EVM_PRIVATE_KEY', 'SWAP_DATA_DIR'], load: loadEvmClaimEnv },
   'evm-refund': { keys: ['EVM_RPC_URL', 'EVM_CHAIN_ID', 'EVM_HTLC_CONTRACT_ADDRESS', 'BOB_EVM_PRIVATE_KEY', 'SWAP_DATA_DIR'], load: loadEvmRefundEnv },
-  watch: { keys: ['EVM_MIN_CONFIRMATIONS', 'SYMBOL_MIN_CONFIRMATIONS', 'SWAP_DATA_DIR'], load: loadWatchEnv },
+  watch: { keys: ['EVM_MIN_CONFIRMATIONS', 'SYMBOL_MIN_CONFIRMATIONS', 'SYMBOL_MAX_ROLLBACK_BLOCKS', 'SWAP_DATA_DIR'], load: loadWatchEnv },
 } as const;
 
 export async function runCheckEnvCommand(args: string[]): Promise<void> {

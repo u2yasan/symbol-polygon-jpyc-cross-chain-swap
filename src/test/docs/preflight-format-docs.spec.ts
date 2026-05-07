@@ -98,7 +98,7 @@ test('docs describe the strict metadata remediation format', () => {
   );
   assertMatches(
     readme,
-    /- failure codes, `Failure Output`, and `Operator Action`: \[`docs\/etc-runbook\.md#error-codes`\]\(\/Users\/utsu\/local-repository\/symbol-eth-erc20-atmic-swap\/docs\/etc-runbook\.md\)/,
+    /- failure codes, `Failure Output`, and `Operator Action`: \[`docs\/etc-runbook\.md#error-codes`\]\(docs\/etc-runbook\.md#error-codes\)/,
     missingDocMessage('README', 'preflight runbook bullet for failure handling'),
   );
   assertMatches(

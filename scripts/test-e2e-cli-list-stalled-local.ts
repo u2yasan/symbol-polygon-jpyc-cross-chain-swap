@@ -32,25 +32,28 @@ async function main(): Promise<void> {
   const originalWrite = process.stdout.write;
 
   try {
-    const normalRecord = await createSwap(
+    const normalCreated = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    const normalRecord = normalCreated.record;
+    await context.store.save(normalRecord);
 
-    let stalledRecord = await createSwap(
+    const stalledCreated = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let stalledRecord = stalledCreated.record;
+    const stalledProofHex = stalledCreated.proofHex;
+    await context.store.save(stalledRecord);
 
     stalledRecord = await lockSymbolSwap(
       stalledRecord.swapId,
@@ -99,6 +102,7 @@ async function main(): Promise<void> {
       context.evmClient as never,
       context.clock,
       ALICE_EVM_PRIVATE_KEY,
+      async () => stalledProofHex,
     );
 
     const retryableEvmClient = {
@@ -112,7 +116,7 @@ async function main(): Promise<void> {
       refund: context.evmClient.refund.bind(context.evmClient),
       isTransactionConfirmed: context.evmClient.isTransactionConfirmed.bind(context.evmClient),
       getCurrentTimestamp: context.evmClient.getCurrentTimestamp.bind(context.evmClient),
-      async extractSecretFromClaimTransaction(txHash: string): Promise<string> {
+      async extractProofFromClaimTransaction(txHash: string): Promise<string> {
         throw new RetryableSwapError(
           'EVM_CLAIM_READ_UNAVAILABLE',
           `Unable to read claim transaction ${txHash}: simulated list-stalled e2e read failure`,

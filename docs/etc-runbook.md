@@ -167,10 +167,14 @@ It only removes the ERC20 approval-side failure.
 npm run cli -- create --symbol-amount <symbol-relative> --erc20-amount <erc20-base-units>
 npm run cli -- create --symbol-amount <symbol-relative> --erc20-amount <erc20-base-units> --verify-htlc-bytecode
 npm run cli -- create --symbol-amount <symbol-relative> --erc20-amount <erc20-base-units> --require-htlc-verification
+npm run cli -- create --symbol-amount <symbol-relative> --erc20-amount <erc20-base-units> --symbol-duration-blocks <blocks> --evm-refund-seconds <seconds>
 ```
 
 Use `--verify-htlc-bytecode` if you want `create` itself to fail fast when the configured HTLC address does not match the expected runtime bytecode hash.
 Use `--require-htlc-verification` or set `CREATE_REQUIRE_HTLC_VERIFICATION=true` if you want that verification to be mandatory for all `create` runs in the environment.
+At create time, the persisted swap record stores only the hash commitment. Alice's raw claim preimage is written separately to `SWAP_DATA_DIR/local-proofs/<swapId>.json`. Do not treat that sidecar as shared protocol state.
+If that local sidecar write fails, `create` aborts before writing the shared swap record. There is no partial persisted swap to recover.
+`create` also rejects unsafe timeout pairs. The Symbol lock duration must exceed the EVM refund timeout by at least 20 Symbol blocks, using 30 seconds per Symbol block as the safety conversion.
 
 2. Announce the Symbol lock.
 
@@ -288,11 +292,13 @@ Interpret the fields like this:
 
 ```bash
 npm run cli -- evm-claim --swap-id <swapId>
+npm run cli -- evm-claim --swap-id <swapId> --proof-hex <hex>
 ```
 
 `evm-claim` now fails early if Alice's ETC balance is below the estimated gas cost for the claim transaction.
+By default, `evm-claim` loads Alice's raw claim proof preimage from `SWAP_DATA_DIR/local-proofs/<swapId>.json`. Use `--proof-hex <hex>` when recovering from a lost sidecar with an out-of-band backup of the same preimage.
 
-8. Poll until the EVM claim confirms and the secret is extracted.
+8. Poll until the EVM claim confirms and the proof preimage is extracted.
 
 ```bash
 npm run cli -- watch --swap-id <swapId>
@@ -303,6 +309,8 @@ npm run cli -- watch --swap-id <swapId>
 ```bash
 npm run cli -- symbol-proof --swap-id <swapId>
 ```
+
+`symbol-proof` depends on the proof preimage revealed by the confirmed EVM claim and persisted into the shared swap record by the watcher. It does not read Alice's local sidecar.
 
 10. Poll until completion.
 
@@ -326,7 +334,7 @@ The Symbol lock is expected to expire.
 
 ## Operational Risks
 
-- No reorg hardening beyond confirmation counting.
+- No automatic chain-finality discovery. Operators must set `EVM_MIN_CONFIRMATIONS`, `SYMBOL_MIN_CONFIRMATIONS`, and `SYMBOL_MAX_ROLLBACK_BLOCKS` consciously.
 - No automatic HTLC verification enforcement at startup. The operator must run the verification step and reject mismatches.
 - No automatic allowance refresh.
 - No automatic gas strategy tuning beyond preflight balance estimation.

@@ -21,15 +21,16 @@ const { ethers } = connection;
 async function main(): Promise<void> {
   const context = await setupLocalE2eContext(ethers);
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,

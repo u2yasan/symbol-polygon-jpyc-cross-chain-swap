@@ -2,6 +2,11 @@ import dotenv from 'dotenv';
 import { z } from 'zod';
 import { ConfigError } from '../domain/errors.js';
 import {
+  DEFAULT_ETC_MIN_CONFIRMATIONS,
+  DEFAULT_SYMBOL_MAX_ROLLBACK_BLOCKS,
+  DEFAULT_SYMBOL_MIN_CONFIRMATIONS,
+} from './constants.js';
+import {
   normalizedEvmAddressSchema,
   normalizedEvmPrivateKeySchema,
   normalizedGenerationHashHexSchema,
@@ -10,6 +15,23 @@ import {
 } from '../domain/validators.js';
 
 dotenv.config();
+
+const watchConfirmationBaseSchema = z.object({
+  EVM_MIN_CONFIRMATIONS: z.coerce.number().int().min(DEFAULT_ETC_MIN_CONFIRMATIONS).default(DEFAULT_ETC_MIN_CONFIRMATIONS),
+  SYMBOL_MIN_CONFIRMATIONS: z.coerce.number().int().positive().default(DEFAULT_SYMBOL_MIN_CONFIRMATIONS),
+  SYMBOL_MAX_ROLLBACK_BLOCKS: z.coerce.number().int().nonnegative().default(DEFAULT_SYMBOL_MAX_ROLLBACK_BLOCKS),
+});
+
+const watchConfirmationSchema = watchConfirmationBaseSchema.superRefine((value, ctx) => {
+  const minimumSymbolConfirmations = Math.max(1, value.SYMBOL_MAX_ROLLBACK_BLOCKS);
+  if (value.SYMBOL_MIN_CONFIRMATIONS < minimumSymbolConfirmations) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SYMBOL_MIN_CONFIRMATIONS'],
+      message: `SYMBOL_MIN_CONFIRMATIONS must be at least max(1, SYMBOL_MAX_ROLLBACK_BLOCKS=${value.SYMBOL_MAX_ROLLBACK_BLOCKS})`,
+    });
+  }
+});
 
 const envSchema = z.object({
   SYMBOL_NODE_URL: z.string().url(),
@@ -27,20 +49,25 @@ const envSchema = z.object({
   BOB_EVM_PRIVATE_KEY: normalizedEvmPrivateKeySchema,
   ALICE_EVM_ADDRESS: normalizedEvmAddressSchema,
   BOB_EVM_ADDRESS: normalizedEvmAddressSchema,
-  EVM_MIN_CONFIRMATIONS: z.coerce.number().int().positive().default(1),
-  SYMBOL_MIN_CONFIRMATIONS: z.coerce.number().int().positive().default(1),
   SWAP_DATA_DIR: z.string().min(1).default('./data'),
   LOG_LEVEL: z.string().min(1).default('info'),
-});
+}).and(watchConfirmationSchema);
 
 const storeEnvSchema = z.object({
   SWAP_DATA_DIR: z.string().min(1).default('./data'),
 });
 
-const watchEnvSchema = z.object({
-  EVM_MIN_CONFIRMATIONS: z.coerce.number().int().positive().default(1),
-  SYMBOL_MIN_CONFIRMATIONS: z.coerce.number().int().positive().default(1),
+const watchEnvSchema = watchConfirmationBaseSchema.extend({
   SWAP_DATA_DIR: z.string().min(1).default('./data'),
+}).superRefine((value, ctx) => {
+  const minimumSymbolConfirmations = Math.max(1, value.SYMBOL_MAX_ROLLBACK_BLOCKS);
+  if (value.SYMBOL_MIN_CONFIRMATIONS < minimumSymbolConfirmations) {
+    ctx.addIssue({
+      code: 'custom',
+      path: ['SYMBOL_MIN_CONFIRMATIONS'],
+      message: `SYMBOL_MIN_CONFIRMATIONS must be at least max(1, SYMBOL_MAX_ROLLBACK_BLOCKS=${value.SYMBOL_MAX_ROLLBACK_BLOCKS})`,
+    });
+  }
 });
 
 const evmSigningEnvSchema = z.object({
@@ -92,7 +119,7 @@ const createSwapEnvSchema = z.object({
   BOB_EVM_ADDRESS: normalizedEvmAddressSchema,
   CREATE_REQUIRE_HTLC_VERIFICATION: z.coerce.boolean().default(false),
   SWAP_DATA_DIR: z.string().min(1).default('./data'),
-});
+}).and(watchConfirmationSchema);
 
 export type Env = z.infer<typeof envSchema>;
 export type StoreEnv = z.infer<typeof storeEnvSchema>;

@@ -6,6 +6,7 @@ import { network } from 'hardhat';
 import { runCreateCommand } from '../src/cli/commands/create.js';
 import { formatCliError } from '../src/cli/error.js';
 import { FileSwapStore } from '../src/infra/fs-store.js';
+import { createCliLocalProofStore } from '../src/cli/proof-store.js';
 import {
   ALICE_EVM_PRIVATE_KEY,
   BOB_EVM_PRIVATE_KEY,
@@ -54,6 +55,7 @@ async function main(): Promise<void> {
         {
           loadEnv: () => invalidEnv,
           createStore: (dataDir: string) => new FileSwapStore(dataDir),
+          createProofStore: (dataDir: string) => createCliLocalProofStore(dataDir),
           createClock: () => context.clock,
           createEvmClient: () => invalidClient as never,
         },

@@ -10,7 +10,11 @@ import {
 import { RetryableSwapError } from '../../domain/errors.js';
 import { FileSwapStore } from '../../infra/fs-store.js';
 import type { EvmWatcherClient } from '../../evm/client.js';
+import { hash256Hex } from '../../symbol/symbol-encoder.js';
 import type { SymbolWatcherClient } from '../../symbol/symbol-watcher.js';
+
+const revealedSecretHex = '22'.repeat(32);
+const revealedSecretHashHex = hash256Hex(revealedSecretHex);
 
 function createCapturingLogger() {
   const warnings: Record<string, unknown>[] = [];
@@ -33,8 +37,8 @@ test('runWatchers completes after EVM claim and Symbol proof confirmations', asy
   const record = {
     swapId: 'swap-1',
     status: 'SYMBOL_PROOF_ANNOUNCED',
-    secretHashHex: '11'.repeat(32),
-    secretHex: '22'.repeat(32),
+    secretHashHex: revealedSecretHashHex,
+    proofHex: revealedSecretHex,
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -69,8 +73,8 @@ test('runWatchers completes after EVM claim and Symbol proof confirmations', asy
     async getCurrentTimestamp() {
       return 10;
     },
-    async extractSecretFromClaimTransaction() {
-      return '22'.repeat(32);
+    async extractProofFromClaimTransaction() {
+      return revealedSecretHex;
     },
   };
 
@@ -106,7 +110,7 @@ test('runWatchers keeps swap in claim-broadcast state when secret extraction is 
   const record = {
     swapId: 'swap-retryable-claim',
     status: 'EVM_CLAIM_BROADCAST',
-    secretHashHex: '11'.repeat(32),
+    secretHashHex: revealedSecretHashHex,
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -139,7 +143,7 @@ test('runWatchers keeps swap in claim-broadcast state when secret extraction is 
     async getCurrentTimestamp() {
       return 10;
     },
-    async extractSecretFromClaimTransaction() {
+    async extractProofFromClaimTransaction() {
       throw new RetryableSwapError('EVM_CLAIM_NOT_FOUND', `Claim transaction not found: ${record.evmClaimTxHash}`);
     },
   };
@@ -228,7 +232,7 @@ test('runWatchers increments retryState count for the same retry key across runs
   const record = {
     swapId: 'swap-retryable-increment',
     status: 'EVM_CLAIM_BROADCAST',
-    secretHashHex: '11'.repeat(32),
+    secretHashHex: revealedSecretHashHex,
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -260,7 +264,7 @@ test('runWatchers increments retryState count for the same retry key across runs
     async getCurrentTimestamp() {
       return 10;
     },
-    async extractSecretFromClaimTransaction() {
+    async extractProofFromClaimTransaction() {
       throw new RetryableSwapError('EVM_CLAIM_NOT_FOUND', `Claim transaction not found: ${record.evmClaimTxHash}`);
     },
   };
@@ -320,7 +324,7 @@ test('runWatchers emits WATCH_RETRY_STALLED in retryable log payload after repea
   const record = {
     swapId: 'swap-retryable-stalled-log',
     status: 'EVM_CLAIM_BROADCAST',
-    secretHashHex: '11'.repeat(32),
+    secretHashHex: revealedSecretHashHex,
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -353,7 +357,7 @@ test('runWatchers emits WATCH_RETRY_STALLED in retryable log payload after repea
     async getCurrentTimestamp() {
       return 10;
     },
-    async extractSecretFromClaimTransaction() {
+    async extractProofFromClaimTransaction() {
       throw new RetryableSwapError('EVM_CLAIM_READ_UNAVAILABLE', 'temporary claim read failure');
     },
   };
@@ -466,7 +470,7 @@ test('runWatchers clears retryState after the watcher advances successfully', as
   const record = {
     swapId: 'swap-retryable-clear',
     status: 'EVM_CLAIM_BROADCAST',
-    secretHashHex: '11'.repeat(32),
+    secretHashHex: revealedSecretHashHex,
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -509,8 +513,8 @@ test('runWatchers clears retryState after the watcher advances successfully', as
     async getCurrentTimestamp() {
       return 10;
     },
-    async extractSecretFromClaimTransaction() {
-      return '22'.repeat(32);
+    async extractProofFromClaimTransaction() {
+      return revealedSecretHex;
     },
   };
 
@@ -592,7 +596,7 @@ test('watcher warning context is empty when retry state is absent', () => {
   const context = _testOnly_getWatcherWarningContext({
     swapId: 'swap-1',
     status: 'EVM_CLAIM_BROADCAST',
-    secretHashHex: '11'.repeat(32),
+    secretHashHex: revealedSecretHashHex,
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,
@@ -629,7 +633,7 @@ test('watcher warning context emits WATCH_RETRY_STALLED for persisted stalled re
   const context = _testOnly_getWatcherWarningContext({
     swapId: 'swap-1',
     status: 'EVM_CLAIM_BROADCAST',
-    secretHashHex: '11'.repeat(32),
+    secretHashHex: revealedSecretHashHex,
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',
     symbolNetworkType: 152,

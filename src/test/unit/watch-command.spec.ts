@@ -13,9 +13,11 @@ test('runWatchCommand writes derived watcher fields and retryable context in CLI
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   const previousEvmMinConfirmations = process.env.EVM_MIN_CONFIRMATIONS;
   const previousSymbolMinConfirmations = process.env.SYMBOL_MIN_CONFIRMATIONS;
+  const previousSymbolMaxRollbackBlocks = process.env.SYMBOL_MAX_ROLLBACK_BLOCKS;
   process.env.SWAP_DATA_DIR = swapDataDir;
-  process.env.EVM_MIN_CONFIRMATIONS = '1';
-  process.env.SYMBOL_MIN_CONFIRMATIONS = '1';
+  process.env.EVM_MIN_CONFIRMATIONS = '7';
+  process.env.SYMBOL_MIN_CONFIRMATIONS = '40';
+  process.env.SYMBOL_MAX_ROLLBACK_BLOCKS = '40';
 
   await store.save({
     swapId: 'swap-watch-command-1',
@@ -62,7 +64,7 @@ test('runWatchCommand writes derived watcher fields and retryable context in CLI
           async getCurrentTimestamp() {
             return 2000;
           },
-          async extractSecretFromClaimTransaction() {
+          async extractProofFromClaimTransaction() {
             throw new RetryableSwapError(
               'EVM_CLAIM_NOT_FOUND',
               `Claim transaction not found: 0x${'44'.repeat(32)}`,
@@ -97,6 +99,11 @@ test('runWatchCommand writes derived watcher fields and retryable context in CLI
     } else {
       process.env.SYMBOL_MIN_CONFIRMATIONS = previousSymbolMinConfirmations;
     }
+    if (previousSymbolMaxRollbackBlocks === undefined) {
+      delete process.env.SYMBOL_MAX_ROLLBACK_BLOCKS;
+    } else {
+      process.env.SYMBOL_MAX_ROLLBACK_BLOCKS = previousSymbolMaxRollbackBlocks;
+    }
   }
 
   const parsed = JSON.parse(output);
@@ -123,9 +130,11 @@ test('runWatchCommand emits stalled warning when the same retry path repeats pas
   const previousSwapDataDir = process.env.SWAP_DATA_DIR;
   const previousEvmMinConfirmations = process.env.EVM_MIN_CONFIRMATIONS;
   const previousSymbolMinConfirmations = process.env.SYMBOL_MIN_CONFIRMATIONS;
+  const previousSymbolMaxRollbackBlocks = process.env.SYMBOL_MAX_ROLLBACK_BLOCKS;
   process.env.SWAP_DATA_DIR = swapDataDir;
-  process.env.EVM_MIN_CONFIRMATIONS = '1';
-  process.env.SYMBOL_MIN_CONFIRMATIONS = '1';
+  process.env.EVM_MIN_CONFIRMATIONS = '7';
+  process.env.SYMBOL_MIN_CONFIRMATIONS = '40';
+  process.env.SYMBOL_MAX_ROLLBACK_BLOCKS = '40';
 
   await store.save({
     swapId: 'swap-watch-command-stalled',
@@ -183,7 +192,7 @@ test('runWatchCommand emits stalled warning when the same retry path repeats pas
           async getCurrentTimestamp() {
             return 2000;
           },
-          async extractSecretFromClaimTransaction() {
+          async extractProofFromClaimTransaction() {
             throw new RetryableSwapError(
               'EVM_CLAIM_NOT_FOUND',
               `Claim transaction not found: 0x${'44'.repeat(32)}`,
@@ -217,6 +226,11 @@ test('runWatchCommand emits stalled warning when the same retry path repeats pas
       delete process.env.SYMBOL_MIN_CONFIRMATIONS;
     } else {
       process.env.SYMBOL_MIN_CONFIRMATIONS = previousSymbolMinConfirmations;
+    }
+    if (previousSymbolMaxRollbackBlocks === undefined) {
+      delete process.env.SYMBOL_MAX_ROLLBACK_BLOCKS;
+    } else {
+      process.env.SYMBOL_MAX_ROLLBACK_BLOCKS = previousSymbolMaxRollbackBlocks;
     }
   }
 

@@ -20,24 +20,26 @@ async function main(): Promise<void> {
     SWAP_DATA_DIR: process.env.SWAP_DATA_DIR,
     EVM_MIN_CONFIRMATIONS: process.env.EVM_MIN_CONFIRMATIONS,
     SYMBOL_MIN_CONFIRMATIONS: process.env.SYMBOL_MIN_CONFIRMATIONS,
+    SYMBOL_MAX_ROLLBACK_BLOCKS: process.env.SYMBOL_MAX_ROLLBACK_BLOCKS,
   };
   let stderrOutput = '';
   const originalWrite = process.stderr.write;
 
   try {
-    const record = await createSwap(
+    const { record } = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    await context.store.save(record);
 
     process.env.SWAP_DATA_DIR = context.tempDir;
     process.env.EVM_MIN_CONFIRMATIONS = '0';
-    process.env.SYMBOL_MIN_CONFIRMATIONS = '1';
+    process.env.SYMBOL_MIN_CONFIRMATIONS = '40';
+    process.env.SYMBOL_MAX_ROLLBACK_BLOCKS = '40';
 
     process.stderr.write = ((chunk: string | Uint8Array) => {
       stderrOutput += String(chunk);

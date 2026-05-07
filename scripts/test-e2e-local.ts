@@ -27,15 +27,17 @@ const { ethers } = connection;
 async function main(): Promise<void> {
   const context = await setupLocalE2eContext(ethers);
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    const proofHex = created.proofHex;
+    await context.store.save(record);
     assert.equal(record.status, 'INIT');
 
     record = await lockSymbolSwap(
@@ -78,7 +80,14 @@ async function main(): Promise<void> {
     ));
     assert.equal(record.status, 'EVM_HTLC_CONFIRMED');
 
-    record = await claimEvmSwap(record.swapId, context.store, context.evmClient as never, context.clock, ALICE_EVM_PRIVATE_KEY);
+    record = await claimEvmSwap(
+      record.swapId,
+      context.store,
+      context.evmClient as never,
+      context.clock,
+      ALICE_EVM_PRIVATE_KEY,
+      async () => proofHex,
+    );
     assert.equal(record.status, 'EVM_CLAIM_BROADCAST');
 
     ({ record } = await runWatchers(
@@ -93,7 +102,7 @@ async function main(): Promise<void> {
       context.clock,
     ));
     assert.equal(record.status, 'EVM_CLAIM_CONFIRMED');
-    assert.equal(record.secretHex?.length, 64);
+    assert.equal(record.proofHex?.length, 64);
 
     record = await proveSymbolSwap(
       record.swapId,
@@ -127,7 +136,7 @@ async function main(): Promise<void> {
     assert.equal(aliceBalance.toString(), ERC20_AMOUNT);
     assert.equal(bobBalance.toString(), '0');
     assert.equal(htlcBalance.toString(), '0');
-    assert.equal(record.secretHex, undefined);
+    assert.equal(record.proofHex, undefined);
 
     console.log(JSON.stringify({
       ok: true,

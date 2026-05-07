@@ -33,15 +33,17 @@ async function main(): Promise<void> {
   const originalWrite = process.stderr.write;
 
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    const proofHex = created.proofHex;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,
@@ -80,7 +82,14 @@ async function main(): Promise<void> {
     ));
     assert.equal(record.status, 'EVM_HTLC_CONFIRMED');
 
-    record = await claimEvmSwap(record.swapId, context.store, context.evmClient as never, context.clock, ALICE_EVM_PRIVATE_KEY);
+    record = await claimEvmSwap(
+      record.swapId,
+      context.store,
+      context.evmClient as never,
+      context.clock,
+      ALICE_EVM_PRIVATE_KEY,
+      async () => proofHex,
+    );
     ({ record } = await runWatchers(
       {
         swapId: record.swapId,

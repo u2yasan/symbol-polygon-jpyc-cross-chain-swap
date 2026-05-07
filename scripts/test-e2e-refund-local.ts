@@ -23,16 +23,17 @@ const { ethers } = connection;
 async function main(): Promise<void> {
   const context = await setupLocalE2eContext(ethers);
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
-        evmRefundSeconds: 120,
+        evmRefundSeconds: 3600,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    await context.store.save(record);
     assert.equal(record.status, 'INIT');
 
     record = await lockSymbolSwap(
@@ -93,7 +94,7 @@ async function main(): Promise<void> {
       context.clock,
     ));
     assert.equal(record.status, 'EVM_REFUND_CONFIRMED');
-    assert.equal(record.secretHex, undefined);
+    assert.equal(record.proofHex, undefined);
 
     const tokenAddress = (await context.token.getAddress()).toLowerCase();
     const aliceBalance = await context.token.balanceOf(context.alice.address);

@@ -23,24 +23,35 @@ Not implemented:
 
 - HTLC contract deployment
 - allowance management integrated into the swap CLI flow
-- reorg hardening
+- automatic chain-specific finality discovery beyond operator-configured confirmation floors
 - multi-party coordination
 - production key management
 
 ## Flow
 
-1. Alice creates a 32-byte secret and computes `HASH256(secret)`.
-2. Alice announces Symbol `SecretLock` to Bob.
+1. Alice creates a 32-byte proof preimage and computes `HASH256(proof)`.
+2. Alice announces Symbol `SecretLock` to Bob using that hash commitment.
 3. Bob locks ERC20 on ETC/EVM using the same secret hash.
-4. Alice claims ERC20 on EVM, revealing the secret on-chain.
-5. Bob observes the revealed secret and announces Symbol `SecretProof`.
+4. Alice claims ERC20 on EVM, revealing the proof preimage on-chain.
+5. Bob observes the revealed proof preimage and announces Symbol `SecretProof`.
 6. Bob receives the locked Symbol asset.
+
+Implementation note:
+
+- the shared swap record stores only `secretHashHex` at create time
+- Alice's raw claim proof preimage is stored separately under `SWAP_DATA_DIR/local-proofs/<swapId>.json`
+- `create` aborts without writing the shared swap record if that local sidecar write fails
+- the shared swap record stores `evmRefundSeconds` at create time, but `evmRefundTimestamp` is derived only when `evm-lock` is actually broadcast
+- `create` rejects unsafe timeout pairs unless the EVM refund window can survive Symbol pre-lock finality plus EVM lock finality, and the Symbol lock window can survive the EVM refund window plus EVM claim finality plus a 20-block Symbol proof window
+- `watch` only accepts ETC-style EVM confirmation floors of at least 7 blocks, and Symbol confirmation floors of at least `max(1, SYMBOL_MAX_ROLLBACK_BLOCKS)`
+- `evm-claim` reads that local sidecar by default, or accepts `--proof-hex <hex>` for manual recovery
+- `symbol-proof` depends on the proof preimage revealed by the confirmed EVM claim; it does not read Alice's local sidecar
 
 ## Workflow Diagram
 
 ```mermaid
 flowchart TD
-  A["Alice: generate 32-byte secret"] --> B["Alice: compute HASH256(secret)"]
+  A["Alice: generate 32-byte proof preimage"] --> B["Alice: compute HASH256(proof)"]
   B --> C["Alice: create local swap record"]
   C --> D["Alice: announce Symbol SecretLock"]
   D --> E{"Symbol lock confirmed?"}
@@ -49,16 +60,16 @@ flowchart TD
   E -->|No, timeout reached| X["SYMBOL_EXPIRED"]
 
   F --> G{"EVM lock confirmed?"}
-  G -->|Yes| H["Alice: claim ERC20 with secret"]
+  G -->|Yes| H["Alice: claim ERC20 with proof preimage"]
   G -->|No| W["Watcher keeps polling"]
   W --> G
 
   H --> I{"EVM claim confirmed?"}
-  I -->|Yes| J["Secret becomes visible in claim calldata"]
+  I -->|Yes| J["Proof preimage becomes visible in claim calldata"]
   I -->|No| Y["Watcher keeps polling"]
   Y --> I
 
-  J --> K["Bob: extract secret from EVM claim tx"]
+  J --> K["Bob: extract proof preimage from EVM claim tx"]
   K --> L["Bob: announce Symbol SecretProof"]
   L --> M{"Symbol proof confirmed?"}
   M -->|Yes| N["COMPLETED"]
@@ -109,6 +120,7 @@ The contract uses ERC20 `transferFrom` during `lock`. Before sending `evm-lock`,
 If any of those checks fail, `evm-lock` stops before broadcasting a transaction.
 
 Before sending `evm-claim` or `evm-refund`, the CLI also checks native ETC balance against the estimated gas cost for that transaction.
+`evm-claim` now loads Alice's raw claim proof preimage from `SWAP_DATA_DIR/local-proofs/<swapId>.json` by default. If that sidecar is unavailable, use `--proof-hex <hex>` with an out-of-band backup of the same preimage.
 If `create` is called with `--verify-htlc-bytecode`, the CLI verifies the configured HTLC contract before writing the swap record and includes the verification result in the command output.
 The create output now also includes `evmChainId`, `evmHtlcContractAddress`, `verificationRequired`, `verificationPerformed`, and `verificationSource` so logs stay self-contained and show whether HTLC trust validation was mandatory, whether it actually ran, and whether it came from env policy, CLI flags, or both.
 When HTLC verification blocks `create`, the error message now also states whether the check was required by env policy, requested by CLI, or both.
@@ -121,12 +133,14 @@ If `CREATE_REQUIRE_HTLC_VERIFICATION=true` or `--require-htlc-verification` is u
 npm run cli -- create --symbol-amount 1000000 --erc20-amount 500000000000000000
 npm run cli -- create --symbol-amount 1000000 --erc20-amount 500000000000000000 --verify-htlc-bytecode
 npm run cli -- create --symbol-amount 1000000 --erc20-amount 500000000000000000 --require-htlc-verification
+npm run cli -- create --symbol-amount 1000000 --erc20-amount 500000000000000000 --symbol-duration-blocks 720 --evm-refund-seconds 7200
 npm run cli -- list-stalled
 npm run cli -- symbol-lock --swap-id <swapId>
 npm run cli -- watch --swap-id <swapId>
 npm run cli -- evm-lock --swap-id <swapId>
 npm run cli -- watch --swap-id <swapId>
 npm run cli -- evm-claim --swap-id <swapId>
+npm run cli -- evm-claim --swap-id <swapId> --proof-hex <64-byte-hex>
 npm run cli -- watch --swap-id <swapId>
 npm run cli -- symbol-proof --swap-id <swapId>
 npm run cli -- watch --swap-id <swapId>
@@ -225,7 +239,7 @@ Key preflight features:
 Preflight runbook references:
 
 - warning codes and severity handling: [`docs/etc-runbook.md#warning-codes`](docs/etc-runbook.md#warning-codes)
-- failure codes, `Failure Output`, and `Operator Action`: [`docs/etc-runbook.md#error-codes`](/Users/utsu/local-repository/symbol-eth-erc20-atmic-swap/docs/etc-runbook.md)
+- failure codes, `Failure Output`, and `Operator Action`: [`docs/etc-runbook.md#error-codes`](docs/etc-runbook.md#error-codes)
 - full preflight operational details and remediation: [`docs/etc-runbook.md`](docs/etc-runbook.md)
 
 Deployment scripts now also print an `env` array with `.env`-ready lines.
@@ -315,7 +329,13 @@ Required groups:
 - Symbol actors: `ALICE_SYMBOL_PRIVATE_KEY`, `BOB_SYMBOL_PRIVATE_KEY`, `BOB_SYMBOL_ADDRESS`
 - EVM chain: `EVM_RPC_URL`, `EVM_CHAIN_ID`, `EVM_HTLC_CONTRACT_ADDRESS`, `EVM_ERC20_TOKEN_ADDRESS`
 - EVM actors: `ALICE_EVM_PRIVATE_KEY`, `BOB_EVM_PRIVATE_KEY`, `ALICE_EVM_ADDRESS`, `BOB_EVM_ADDRESS`
-- Runtime: `EVM_MIN_CONFIRMATIONS`, `SYMBOL_MIN_CONFIRMATIONS`, `CREATE_REQUIRE_HTLC_VERIFICATION`, `SWAP_DATA_DIR`, `LOG_LEVEL`
+- Runtime: `EVM_MIN_CONFIRMATIONS`, `SYMBOL_MIN_CONFIRMATIONS`, `SYMBOL_MAX_ROLLBACK_BLOCKS`, `CREATE_REQUIRE_HTLC_VERIFICATION`, `SWAP_DATA_DIR`, `LOG_LEVEL`
+
+Recommended secure runtime defaults for this ETC-targeted MVP:
+
+- `EVM_MIN_CONFIRMATIONS=7`
+- `SYMBOL_MAX_ROLLBACK_BLOCKS=40`
+- `SYMBOL_MIN_CONFIRMATIONS=40`
 
 Do not commit real private keys.
 
@@ -357,8 +377,8 @@ npm run test:unit:cli-contract
 `npm run test:e2e:cli:refund-not-ready` runs the CLI `evm-refund` command through its stderr envelope and fixes the negative contract for retryable not-yet-eligible refunds.
 `npm run test:e2e:cli:lock-allowance` runs the CLI `evm-lock` command through its stderr envelope and fixes the negative contract for insufficient ERC20 allowance.
 `npm run test:e2e:cli:create-htlc-verification` runs the CLI `create --require-htlc-verification` path against a no-code HTLC address and fixes the negative contract for `CREATE_HTLC_VERIFICATION_FAILED` plus zero persisted records.
-`npm run test:e2e:cli:claim-missing-secret` runs the CLI `evm-claim` command through its stderr envelope and fixes the negative contract for missing persisted secret material.
-`npm run test:e2e:cli:symbol-proof-missing-secret` runs the CLI `symbol-proof` command through its stderr envelope and fixes the negative contract for missing persisted secret material before Symbol proof announcement.
+`npm run test:e2e:cli:claim-missing-secret` runs the CLI `evm-claim` command through its stderr envelope and fixes the negative contract for missing Alice-local claim proof material.
+`npm run test:e2e:cli:symbol-proof-missing-secret` runs the CLI `symbol-proof` command through its stderr envelope and fixes the negative contract for missing revealed EVM claim proof material before Symbol proof announcement.
 `npm run test:e2e:cli:symbol-lock-missing-key` runs the CLI `symbol-lock` command through its stderr envelope and fixes the negative contract for missing Symbol signing key material.
 `npm run test:e2e:cli:symbol-lock-missing-key-env` runs the CLI `symbol-lock` command through the real env loader path and fixes the negative contract for missing env configuration as `CONFIG_ERROR` instead of `CLI_ERROR`.
 `npm run test:e2e:cli:claim-missing-key-env` runs the CLI `evm-claim` command through the real env loader path and fixes the negative contract for missing EVM signing config as `CONFIG_ERROR`.
@@ -405,6 +425,6 @@ Recommended reruns by change type:
 ## Important Limits
 
 - Secret hash algorithm is fixed to `HASH256` on both chains.
-- Symbol timeout must remain longer than EVM refund timeout.
+- Symbol timeout must exceed the EVM refund timeout by at least 20 Symbol blocks (10 minutes at 30s blocks). `create` enforces this invariant.
 - ERC20 approval must exist before `evm-lock`. Use `approve:erc20:etc` or approve manually.
 - This repository assumes ETC-compatible JSON-RPC and a compatible HTLC ABI.

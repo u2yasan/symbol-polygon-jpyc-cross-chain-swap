@@ -20,16 +20,18 @@ const { ethers } = connection;
 async function main(): Promise<void> {
   const context = await setupLocalE2eContext(ethers);
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
-        symbolDurationBlocks: 10,
+        symbolDurationBlocks: 150,
+        evmRefundSeconds: 3600,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    await context.store.save(record);
     assert.equal(record.status, 'INIT');
 
     record = await lockSymbolSwap(
@@ -58,7 +60,7 @@ async function main(): Promise<void> {
     assert.equal(record.status, 'SYMBOL_LOCK_CONFIRMED');
     assert.equal(record.symbolLockConfirmedHeight, 100);
 
-    context.symbolWatcher.setChainHeight(110);
+    context.symbolWatcher.setChainHeight(250);
 
     ({ record } = await runWatchers(
       {
@@ -73,7 +75,7 @@ async function main(): Promise<void> {
     ));
 
     assert.equal(record.status, 'SYMBOL_EXPIRED');
-    assert.equal(record.secretHex, undefined);
+    assert.equal(record.proofHex, undefined);
 
     const persisted = await context.store.load(record.swapId);
     const bobBalance = await context.token.balanceOf(context.bob.address);
@@ -94,7 +96,7 @@ async function main(): Promise<void> {
       symbolLockTxHash: persisted.symbolLockTxHash,
       symbolLockConfirmedHeight: persisted.symbolLockConfirmedHeight,
       symbolDurationBlocks: persisted.symbolDurationBlocks,
-      finalChainHeight: 110,
+      finalChainHeight: 250,
     }, null, 2));
   } finally {
     await context.cleanup();

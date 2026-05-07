@@ -15,7 +15,7 @@ test('runStatusCommand writes derived operator status fields in CLI envelope', a
   await store.save({
     swapId: 'swap-status-command-1',
     status: 'EVM_CLAIM_CONFIRMED',
-    secretHex: '11'.repeat(32),
+    proofHex: '11'.repeat(32),
     secretHashHex: '22'.repeat(32),
     evmSwapIdHex: `0x${'33'.repeat(32)}`,
     symbolNodeUrl: 'http://localhost:3000',

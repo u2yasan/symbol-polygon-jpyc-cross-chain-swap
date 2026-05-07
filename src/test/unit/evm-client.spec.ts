@@ -31,7 +31,7 @@ test('isTransactionConfirmed wraps provider read failures as retryable', async (
   );
 });
 
-test('extractSecretFromClaimTransaction wraps provider read failures as retryable', async () => {
+test('extractProofFromClaimTransaction wraps provider read failures as retryable', async () => {
   const client = createClient();
   (client as unknown as { provider: unknown }).provider = {
     async getTransaction() {
@@ -40,7 +40,7 @@ test('extractSecretFromClaimTransaction wraps provider read failures as retryabl
   };
 
   await assert.rejects(
-    client.extractSecretFromClaimTransaction(`0x${'22'.repeat(32)}`),
+    client.extractProofFromClaimTransaction(`0x${'22'.repeat(32)}`),
     (error: unknown) => {
       assert.ok(error instanceof RetryableSwapError);
       assert.equal(error.code, 'EVM_CLAIM_READ_UNAVAILABLE');

@@ -34,15 +34,17 @@ async function main(): Promise<void> {
   const originalWrite = process.stderr.write;
 
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    const proofHex = created.proofHex;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,
@@ -81,7 +83,14 @@ async function main(): Promise<void> {
     ));
     assert.equal(record.status, 'EVM_HTLC_CONFIRMED');
 
-    record = await claimEvmSwap(record.swapId, context.store, context.evmClient as never, context.clock, ALICE_EVM_PRIVATE_KEY);
+    record = await claimEvmSwap(
+      record.swapId,
+      context.store,
+      context.evmClient as never,
+      context.clock,
+      ALICE_EVM_PRIVATE_KEY,
+      async () => proofHex,
+    );
     ({ record } = await runWatchers(
       {
         swapId: record.swapId,
@@ -94,11 +103,11 @@ async function main(): Promise<void> {
       context.clock,
     ));
     assert.equal(record.status, 'EVM_CLAIM_CONFIRMED');
-    assert.ok(record.secretHex);
+    assert.ok(record.proofHex);
 
     await context.store.save({
       ...record,
-      secretHex: undefined,
+      proofHex: undefined,
     });
 
     process.env.SWAP_DATA_DIR = context.tempDir;
@@ -119,14 +128,14 @@ async function main(): Promise<void> {
     const persisted = await context.store.load(record.swapId);
     assert.equal(persisted.status, 'FAILED');
     assert.equal(persisted.symbolProofTxHash, undefined);
-    assert.match(String(persisted.error), /requires a private key and secret/);
+    assert.match(String(persisted.error), /requires a private key and the revealed EVM claim proof/);
 
     const parsed = JSON.parse(stderrOutput);
     assert.equal(parsed.ok, false);
     assert.equal(parsed.retryable, false);
     assert.equal(parsed.code, 'VALIDATION_ERROR');
     assert.equal(parsed.name, 'ValidationError');
-    assert.match(parsed.message, /Symbol proof requires a private key and secret/);
+    assert.match(parsed.message, /Symbol proof requires a private key and the revealed EVM claim proof/);
     assert.equal(parsed.context.phase, 'validate_inputs');
     assert.equal(parsed.context.status, 'EVM_CLAIM_CONFIRMED');
     assert.equal(parsed.context.symbolNodeUrl, context.env.SYMBOL_NODE_URL);

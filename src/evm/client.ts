@@ -22,7 +22,7 @@ export interface EvmLockParams extends EvmChainConfig {
 export interface EvmClaimParams extends EvmChainConfig {
   signerPrivateKey: string;
   swapIdHex: string;
-  secretHex: string;
+  proofHex: string;
 }
 
 export interface EvmRefundParams extends EvmChainConfig {
@@ -33,7 +33,7 @@ export interface EvmRefundParams extends EvmChainConfig {
 export interface EvmWatcherClient {
   isTransactionConfirmed(txHash: string, minConfirmations: number): Promise<{ confirmed: boolean; blockNumber?: number }>;
   getCurrentTimestamp(): Promise<number>;
-  extractSecretFromClaimTransaction(txHash: string): Promise<string>;
+  extractProofFromClaimTransaction(txHash: string): Promise<string>;
 }
 
 export interface EvmContractBytecodeStatus {
@@ -109,7 +109,7 @@ export class EvmHtlcClient implements EvmWatcherClient {
 
   public async claim(params: EvmClaimParams): Promise<string> {
     const contract = await this.createWriteContract(params.signerPrivateKey);
-    const transaction = await contract.claim(params.swapIdHex, `0x${params.secretHex}`);
+    const transaction = await contract.claim(params.swapIdHex, `0x${params.proofHex}`);
     return transaction.hash;
   }
 
@@ -164,7 +164,7 @@ export class EvmHtlcClient implements EvmWatcherClient {
     return timestamp;
   }
 
-  public async extractSecretFromClaimTransaction(txHash: string): Promise<string> {
+  public async extractProofFromClaimTransaction(txHash: string): Promise<string> {
     let transaction;
     try {
       transaction = await this.provider.getTransaction(txHash);
@@ -187,8 +187,8 @@ export class EvmHtlcClient implements EvmWatcherClient {
       throw new ValidationError(`Transaction ${txHash} is not an HTLC claim call`);
     }
 
-    const secret = parsed.args[1];
-    const value = typeof secret === 'string' ? secret : String(secret);
+    const proof = parsed.args[1];
+    const value = typeof proof === 'string' ? proof : String(proof);
     return value.replace(/^0x/, '').toLowerCase();
   }
 
@@ -279,13 +279,13 @@ export class EvmHtlcClient implements EvmWatcherClient {
   }
 
   public async getClaimPrerequisiteStatus(
-    params: EvmTransactionGasPrerequisites & Pick<EvmClaimParams, 'swapIdHex' | 'secretHex'>,
+    params: EvmTransactionGasPrerequisites & Pick<EvmClaimParams, 'swapIdHex' | 'proofHex'>,
   ): Promise<EvmTransactionGasStatus> {
     const signer = await this.createSigner(params.signerPrivateKey);
     const writeContract = new Contract(this.config.contractAddress, htlcAbi, signer);
     return this.getGasStatus(
       params.ownerAddress,
-      writeContract.claim.estimateGas(params.swapIdHex, `0x${params.secretHex}`),
+      writeContract.claim.estimateGas(params.swapIdHex, `0x${params.proofHex}`),
     );
   }
 

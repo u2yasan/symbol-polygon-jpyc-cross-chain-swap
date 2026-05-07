@@ -27,7 +27,7 @@ test('formatCliError marks retryable swap errors as retryable', () => {
 
 test('formatCliError includes structured context when present', () => {
   const formatted = formatCliError(new ValidationError('missing secret', {
-    phase: 'validate_secret',
+    phase: 'validate_proof',
     status: 'EVM_HTLC_LOCKED',
     evmChainId: 61,
   }));
@@ -39,7 +39,7 @@ test('formatCliError includes structured context when present', () => {
     name: 'ValidationError',
     message: 'missing secret',
     context: {
-      phase: 'validate_secret',
+      phase: 'validate_proof',
       status: 'EVM_HTLC_LOCKED',
       evmChainId: 61,
     },

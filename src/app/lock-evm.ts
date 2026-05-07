@@ -24,6 +24,12 @@ export async function lockEvmSwap(
     current = transitionSwapRecord(current, 'EVM_HTLC_PREPARED', {}, clock.now().toISOString());
     await store.save(current);
 
+    if (current.evmRefundSeconds === undefined) {
+      throw new ValidationError(`Swap ${swapId} is missing evmRefundSeconds and cannot derive a secure refund deadline`);
+    }
+
+    const refundTimestamp = Math.floor(clock.now().getTime() / 1000) + current.evmRefundSeconds;
+
     phase = 'verify_htlc_bytecode';
     await evmClient.assertExpectedContractBytecode();
     phase = 'resolve_signer';
@@ -38,7 +44,7 @@ export async function lockEvmSwap(
       receiverAddress: current.evmAliceAddress,
       secretHashHex: current.secretHashHex,
       amount: current.evmAmount,
-      refundTimestamp: current.evmRefundTimestamp,
+      refundTimestamp,
     });
     if (!prerequisites.hasEnoughBalance) {
       throw new ValidationError(
@@ -67,13 +73,14 @@ export async function lockEvmSwap(
       receiverAddress: current.evmAliceAddress,
       secretHashHex: current.secretHashHex,
       amount: current.evmAmount,
-      refundTimestamp: current.evmRefundTimestamp,
+      refundTimestamp,
     });
 
     current = transitionSwapRecord(
       current,
       'EVM_HTLC_LOCKED',
       {
+        evmRefundTimestamp: refundTimestamp,
         evmLockTxHash: txHash,
         error: undefined,
       },

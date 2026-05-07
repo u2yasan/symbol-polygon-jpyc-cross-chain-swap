@@ -16,6 +16,7 @@ import {
   ERC20_AMOUNT,
   SYMBOL_AMOUNT,
   SYMBOL_LOCK_TX_HASH,
+  createLocalProofStore,
   createSignedSymbolTx,
   setupLocalE2eContext,
 } from './e2e-local-helpers.ts';
@@ -29,15 +30,16 @@ async function main(): Promise<void> {
   const originalWrite = process.stderr.write;
 
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,
@@ -76,12 +78,6 @@ async function main(): Promise<void> {
     ));
     assert.equal(record.status, 'EVM_HTLC_CONFIRMED');
 
-    const corruptedRecord = {
-      ...record,
-      secretHex: undefined,
-    };
-    await context.store.save(corruptedRecord);
-
     process.stderr.write = ((chunk: string | Uint8Array) => {
       stderrOutput += String(chunk);
       return true;
@@ -99,6 +95,7 @@ async function main(): Promise<void> {
             ALICE_EVM_PRIVATE_KEY,
           }),
           createStore: (dataDir: string) => new FileSwapStore(dataDir),
+          createProofStore: (dataDir: string) => createLocalProofStore(dataDir),
           createEvmClient: () => context.evmClient as never,
           createClock: () => context.clock,
         },
@@ -111,15 +108,15 @@ async function main(): Promise<void> {
     const persisted = await context.store.load(record.swapId);
     assert.equal(persisted.status, 'FAILED');
     assert.equal(persisted.evmClaimTxHash, undefined);
-    assert.match(String(persisted.error), /missing the secret required for EVM claim/);
+    assert.match(String(persisted.error), /Local claim proof material is missing/);
 
     const parsed = JSON.parse(stderrOutput);
     assert.equal(parsed.ok, false);
     assert.equal(parsed.retryable, false);
     assert.equal(parsed.code, 'VALIDATION_ERROR');
     assert.equal(parsed.name, 'ValidationError');
-    assert.match(parsed.message, /missing the secret required for EVM claim/);
-    assert.equal(parsed.context.phase, 'validate_secret');
+    assert.match(parsed.message, /Local claim proof material is missing/);
+    assert.equal(parsed.context.phase, 'load_claim_proof');
     assert.equal(parsed.context.status, 'EVM_HTLC_CONFIRMED');
     assert.equal(parsed.context.evmChainId, 31337);
     assert.ok(typeof parsed.context.evmHtlcContractAddress === 'string');

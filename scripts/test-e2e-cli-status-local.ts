@@ -25,16 +25,18 @@ async function main(): Promise<void> {
   const originalWrite = process.stdout.write;
 
   try {
-    let record = await createSwap(
+    const created = await createSwap(
       {
         symbolAmountRelative: SYMBOL_AMOUNT,
         erc20Amount: ERC20_AMOUNT,
-        symbolDurationBlocks: 10,
+        symbolDurationBlocks: 150,
+        evmRefundSeconds: 3600,
       },
       context.env,
-      context.store,
       context.clock,
     );
+    let record = created.record;
+    await context.store.save(record);
 
     record = await lockSymbolSwap(
       record.swapId,
@@ -59,7 +61,7 @@ async function main(): Promise<void> {
     ));
     assert.equal(record.status, 'SYMBOL_LOCK_CONFIRMED');
 
-    context.symbolWatcher.setChainHeight(110);
+    context.symbolWatcher.setChainHeight(250);
     ({ record } = await runWatchers(
       {
         swapId: record.swapId,
@@ -97,9 +99,9 @@ async function main(): Promise<void> {
   assert.equal(parsed.data.phase, 'terminal');
   assert.equal(parsed.data.nextAction, 'none');
   assert.equal(parsed.data.terminal, true);
-  assert.equal(parsed.data.outcome, 'expired');
-  assert.equal(parsed.data.watchRecommended, false);
-  assert.equal(parsed.data.manualActionRequired, false);
+    assert.equal(parsed.data.outcome, 'expired');
+    assert.equal(parsed.data.watchRecommended, false);
+    assert.equal(parsed.data.manualActionRequired, false);
 
   console.log(JSON.stringify({
     ok: true,

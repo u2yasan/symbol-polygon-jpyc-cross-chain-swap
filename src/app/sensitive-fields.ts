@@ -5,6 +5,6 @@ export function scrubSensitiveFields(
 ): Partial<Omit<SwapRecord, 'swapId' | 'createdAt'>> {
   return {
     ...patch,
-    secretHex: undefined,
+    proofHex: undefined,
   };
 }
