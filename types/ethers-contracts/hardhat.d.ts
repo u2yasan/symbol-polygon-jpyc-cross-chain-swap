@@ -10,25 +10,25 @@ import * as Contracts from "./index.js";
 
 declare module "@nomicfoundation/hardhat-ethers/types" {
   interface HardhatEthersHelpers extends HardhatEthersHelpersBase {
-  getContractFactory(name: 'EtcErc20Htlc', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.EtcErc20Htlc__factory>
-getContractFactory(name: 'IERC20Minimal', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.IERC20Minimal__factory>
-getContractFactory(name: 'MockErc20', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.MockErc20__factory>
+  getContractFactory(name: 'MockErc20', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.MockErc20__factory>
 getContractFactory(name: 'MockErc20NoMetadata', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.MockErc20NoMetadata__factory>
+getContractFactory(name: 'IERC20Minimal', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.IERC20Minimal__factory>
+getContractFactory(name: 'PolygonJpycHtlc', signerOrOptions?: ethers.Signer | FactoryOptions): Promise<Contracts.PolygonJpycHtlc__factory>
 
-  getContractAt(name: 'EtcErc20Htlc', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.EtcErc20Htlc>
-getContractAt(name: 'IERC20Minimal', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.IERC20Minimal>
-getContractAt(name: 'MockErc20', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.MockErc20>
+  getContractAt(name: 'MockErc20', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.MockErc20>
 getContractAt(name: 'MockErc20NoMetadata', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.MockErc20NoMetadata>
+getContractAt(name: 'IERC20Minimal', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.IERC20Minimal>
+getContractAt(name: 'PolygonJpycHtlc', address: string | ethers.Addressable, signer?: ethers.Signer): Promise<Contracts.PolygonJpycHtlc>
 
-  deployContract(name: 'EtcErc20Htlc', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.EtcErc20Htlc>
-deployContract(name: 'IERC20Minimal', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.IERC20Minimal>
-deployContract(name: 'MockErc20', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.MockErc20>
+  deployContract(name: 'MockErc20', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.MockErc20>
 deployContract(name: 'MockErc20NoMetadata', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.MockErc20NoMetadata>
+deployContract(name: 'IERC20Minimal', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.IERC20Minimal>
+deployContract(name: 'PolygonJpycHtlc', signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.PolygonJpycHtlc>
 
-  deployContract(name: 'EtcErc20Htlc', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.EtcErc20Htlc>
-deployContract(name: 'IERC20Minimal', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.IERC20Minimal>
-deployContract(name: 'MockErc20', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.MockErc20>
+  deployContract(name: 'MockErc20', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.MockErc20>
 deployContract(name: 'MockErc20NoMetadata', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.MockErc20NoMetadata>
+deployContract(name: 'IERC20Minimal', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.IERC20Minimal>
+deployContract(name: 'PolygonJpycHtlc', args: any[], signerOrOptions?: ethers.Signer | DeployContractOptions): Promise<Contracts.PolygonJpycHtlc>
 
     // default types
     getContractFactory(

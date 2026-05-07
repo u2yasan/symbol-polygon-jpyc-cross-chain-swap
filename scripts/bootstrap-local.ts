@@ -24,7 +24,7 @@ async function main(): Promise<void> {
   await token.waitForDeployment();
   await (await token.mint(bob.address, BigInt(mintAmount))).wait();
 
-  const htlc = await ethers.deployContract('EtcErc20Htlc');
+  const htlc = await ethers.deployContract('PolygonJpycHtlc');
   await htlc.waitForDeployment();
 
   const bobToken = new Contract(await token.getAddress(), new Interface(erc20Abi), bob);

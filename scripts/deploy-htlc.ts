@@ -12,7 +12,7 @@ async function main(): Promise<void> {
   const providerNetwork = await ethers.provider.getNetwork();
 
   const balanceBefore = await ethers.provider.getBalance(deployer.address);
-  const contract = await ethers.deployContract('EtcErc20Htlc');
+  const contract = await ethers.deployContract('PolygonJpycHtlc');
   await contract.waitForDeployment();
 
   const deploymentTx = contract.deploymentTransaction();
@@ -26,7 +26,7 @@ async function main(): Promise<void> {
       deployer: deployer.address,
       deployerBalanceBeforeWei: balanceBefore.toString(),
       deployerBalanceAfterWei: balanceAfter.toString(),
-      contract: 'EtcErc20Htlc',
+      contract: 'PolygonJpycHtlc',
       contractAddress: await contract.getAddress(),
       deploymentTxHash: deploymentTx?.hash ?? null,
     },

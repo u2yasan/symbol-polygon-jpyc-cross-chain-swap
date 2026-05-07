@@ -44,7 +44,7 @@ async function main(): Promise<void> {
 
 async function resolveContractAddress(args: ParsedArgs): Promise<string> {
   if (args.deployLocal) {
-    const contract = await ethers.deployContract('EtcErc20Htlc');
+    const contract = await ethers.deployContract('PolygonJpycHtlc');
     await contract.waitForDeployment();
     return await contract.getAddress();
   }

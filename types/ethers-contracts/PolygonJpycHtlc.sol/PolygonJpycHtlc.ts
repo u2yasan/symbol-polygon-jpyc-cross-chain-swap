@@ -5,7 +5,7 @@ import type { BaseContract, BigNumberish, BytesLike, FunctionFragment, Result, I
 import type { TypedContractEvent, TypedDeferredTopicFilter, TypedEventLog, TypedLogDescription, TypedListener, TypedContractMethod } from "../common.js"
   
 
-  export interface EtcErc20HtlcInterface extends Interface {
+  export interface PolygonJpycHtlcInterface extends Interface {
     getFunction(nameOrSignature: "claim" | "lock" | "refund" | "swaps"): FunctionFragment;
 
     getEvent(nameOrSignatureOrTopic: "Claimed" | "Locked" | "Refunded"): EventFragment;
@@ -58,12 +58,12 @@ decodeFunctionResult(functionFragment: 'swaps', data: BytesLike): Result;
 
   
 
-  export interface EtcErc20Htlc extends BaseContract {
+  export interface PolygonJpycHtlc extends BaseContract {
     
-    connect(runner?: ContractRunner | null): EtcErc20Htlc;
+    connect(runner?: ContractRunner | null): PolygonJpycHtlc;
     waitForDeployment(): Promise<this>;
 
-    interface: EtcErc20HtlcInterface;
+    interface: PolygonJpycHtlcInterface;
 
     
   queryFilter<TCEvent extends TypedContractEvent>(

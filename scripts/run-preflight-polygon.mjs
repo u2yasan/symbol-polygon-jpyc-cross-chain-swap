@@ -52,7 +52,7 @@ if (options.deployNoMetadataMockToken) {
 const hardhat = `${process.cwd()}/node_modules/.bin/hardhat`;
 const result = spawnSync(
   hardhat,
-  ['run', 'scripts/preflight-etc.ts', '--network', network],
+  ['run', 'scripts/preflight-polygon.ts', '--network', network],
   {
     stdio: 'pipe',
     env,

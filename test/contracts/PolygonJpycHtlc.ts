@@ -3,12 +3,12 @@ import { network } from 'hardhat';
 
 const { ethers } = await network.connect();
 
-describe('EtcErc20Htlc', function () {
+describe('PolygonJpycHtlc', function () {
   async function deployFixture() {
     const [deployer, bob, alice] = await ethers.getSigners();
 
     const token = await ethers.deployContract('MockErc20');
-    const htlc = await ethers.deployContract('EtcErc20Htlc');
+    const htlc = await ethers.deployContract('PolygonJpycHtlc');
 
     const amount = ethers.parseUnits('10', 18);
     await token.mint(bob.address, amount);

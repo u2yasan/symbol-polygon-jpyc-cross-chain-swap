@@ -47,7 +47,7 @@ async function main(): Promise<void> {
     throw new Error('Unable to determine EVM gas price for preflight operations');
   }
 
-  const contract = await ethers.deployContract('EtcErc20Htlc');
+  const contract = await ethers.deployContract('PolygonJpycHtlc');
   const deploymentTx = contract.deploymentTransaction();
   if (!deploymentTx) {
     throw new Error('HTLC deployment transaction is unavailable');
@@ -150,7 +150,7 @@ async function main(): Promise<void> {
       tokenSymbol: metadata.tokenSymbol,
       tokenDecimals: metadata.tokenDecimals,
       strictTokenMetadata: args.strictTokenMetadata,
-      contract: 'EtcErc20Htlc',
+      contract: 'PolygonJpycHtlc',
       contractAddress,
       deploymentTxHash: deploymentTx?.hash ?? null,
       approvalTxHash: approvalTx.hash,

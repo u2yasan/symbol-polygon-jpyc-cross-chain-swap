@@ -14,7 +14,7 @@ mkdirSync(hardhatCache, { recursive: true });
 
 const result = spawnSync(
   'node',
-  ['scripts/run-preflight-etc.mjs', '--network', 'hardhatMainnet', '--deploy-mock-token', '--amount', '500000000000000000'],
+  ['scripts/run-preflight-polygon.mjs', '--network', 'hardhatMainnet', '--deploy-mock-token', '--amount', '500000000000000000'],
   {
     cwd: root,
     env: {
@@ -54,7 +54,7 @@ assert.match(result.stderr, /\[warning\] OWNER_BALANCE_SHARE_HIGH:/);
 const noWarningResult = spawnSync(
   'node',
   [
-    'scripts/run-preflight-etc.mjs',
+    'scripts/run-preflight-polygon.mjs',
     '--network',
     'hardhatMainnet',
     '--deploy-mock-token',
@@ -92,7 +92,7 @@ assert.match(noWarningResult.stderr, /PREFLIGHT_WARNINGS count=0 highest_severit
 
 const missingMetadataResult = spawnSync(
   'node',
-  ['scripts/run-preflight-etc.mjs', '--network', 'hardhatMainnet', '--deploy-no-metadata-mock-token', '--amount', '500000000000000000'],
+  ['scripts/run-preflight-polygon.mjs', '--network', 'hardhatMainnet', '--deploy-no-metadata-mock-token', '--amount', '500000000000000000'],
   {
     cwd: root,
     env: {
@@ -137,7 +137,7 @@ assert.ok(
 const strictMissingMetadataResult = spawnSync(
   'node',
   [
-    'scripts/run-preflight-etc.mjs',
+    'scripts/run-preflight-polygon.mjs',
     '--network',
     'hardhatMainnet',
     '--deploy-no-metadata-mock-token',

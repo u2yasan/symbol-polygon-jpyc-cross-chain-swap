@@ -109,7 +109,7 @@ If your contract ABI differs, this code is wrong until you adapt [`src/evm/htlc-
 
 Reference Solidity implementation:
 
-- [`contracts/EtcErc20Htlc.sol`](contracts/EtcErc20Htlc.sol)
+- [`contracts/PolygonJpycHtlc.sol`](contracts/PolygonJpycHtlc.sol)
 
 The contract uses ERC20 `transferFrom` during `lock`. Before sending `evm-lock`, the CLI now checks:
 
@@ -257,7 +257,7 @@ Optional override:
 npm run verify:htlc:bytecode:polygon -- --address 0xHtlcAddress
 ```
 
-This compares on-chain runtime bytecode hash with the committed expected `EtcErc20Htlc` runtime hash.
+This compares on-chain runtime bytecode hash with the committed expected `PolygonJpycHtlc` runtime hash.
 If it does not match, treat the configured address as untrusted until proven otherwise.
 `verify:htlc:bytecode:local` does not reuse a prior local address. It deploys a fresh local HTLC inside the same ephemeral Hardhat process and verifies that runtime bytecode immediately.
 
@@ -364,7 +364,7 @@ npm run test:unit:cli-contract
 
 `npm test` now includes unit tests, contract tests, local preflight coverage, and the lightweight CLI E2E set.
 `npm run test:e2e` runs the full current E2E set: local app-layer E2E plus CLI E2E.
-`npm run test:e2e:local` runs a one-process local happy-path E2E against real `MockErc20` and `EtcErc20Htlc` contracts on ephemeral Hardhat, while keeping Symbol-side announcement/confirmation mocked in-process.
+`npm run test:e2e:local` runs a one-process local happy-path E2E against real `MockErc20` and `PolygonJpycHtlc` contracts on ephemeral Hardhat, while keeping Symbol-side announcement/confirmation mocked in-process.
 `npm run test:e2e:local:all` runs the current local app-layer E2E set in one pass: happy path, refund path, refund-not-ready, refund watcher retryable, claim watcher retryable, Symbol watcher retryable, and Symbol expiration.
 `npm run test:e2e:cli` runs the current CLI E2E set: `status`, `watch`, stalled `watch` on both EVM and Symbol paths, and the current negative-path command cases.
 `npm run test:e2e:cli:status` runs the CLI `status` command through its stdout envelope against a real persisted `SYMBOL_EXPIRED` record produced by the local E2E flow.

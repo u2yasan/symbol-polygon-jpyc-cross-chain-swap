@@ -3,7 +3,7 @@
 /* eslint-disable */
 
   import { Contract, Interface, type ContractRunner } from "ethers";
-  import type { IERC20Minimal, IERC20MinimalInterface } from "../../EtcErc20Htlc.sol/IERC20Minimal.js";
+  import type { IERC20Minimal, IERC20MinimalInterface } from "../../PolygonJpycHtlc.sol/IERC20Minimal.js";
 
   const _abi = [
   {

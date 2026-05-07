@@ -70,7 +70,7 @@ npm run preflight:polygon -- --amount <erc20-base-units> --write-env-file .env.p
 
 This performs all of the following in one run:
 
-- deploys `EtcErc20Htlc`
+- deploys `PolygonJpycHtlc`
 - verifies deployed runtime bytecode against the committed expected hash
 - approves Bob's ERC20 allowance for the new HTLC
 

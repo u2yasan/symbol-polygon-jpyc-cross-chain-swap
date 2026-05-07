@@ -358,7 +358,7 @@ export async function setupLocalE2eContext(ethers: {
   await token.waitForDeployment();
   const tokenAddress = (await token.getAddress()).toLowerCase();
 
-  const htlc = await ethers.deployContract('EtcErc20Htlc');
+  const htlc = await ethers.deployContract('PolygonJpycHtlc');
   await htlc.waitForDeployment();
   const htlcAddress = (await htlc.getAddress()).toLowerCase();
 

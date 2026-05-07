@@ -6,7 +6,7 @@ interface IERC20Minimal {
     function transferFrom(address from, address to, uint256 value) external returns (bool);
 }
 
-contract EtcErc20Htlc {
+contract PolygonJpycHtlc {
     struct Swap {
         address sender;
         address receiver;

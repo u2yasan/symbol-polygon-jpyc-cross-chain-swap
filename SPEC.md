@@ -112,16 +112,16 @@ If that assumption is false, adapt the ABI and client first. Do not pretend the 
 
 Reference contract:
 
-- [`contracts/EtcErc20Htlc.sol`](/Users/utsu/local-repository/symbol-eth-erc20-cross-chain-swap/contracts/EtcErc20Htlc.sol)
+- [`contracts/PolygonJpycHtlc.sol`](/Users/utsu/local-repository/symbol-polygon-jpyc-cross-chain-swap/contracts/PolygonJpycHtlc.sol)
 
 ## Files That Matter
 
-- [`src/app/create-swap.ts`](/Users/utsu/local-repository/symbol-eth-erc20-cross-chain-swap/src/app/create-swap.ts)
-- [`src/app/run-watchers.ts`](/Users/utsu/local-repository/symbol-eth-erc20-cross-chain-swap/src/app/run-watchers.ts)
-- [`src/evm/client.ts`](/Users/utsu/local-repository/symbol-eth-erc20-cross-chain-swap/src/evm/client.ts)
-- [`src/symbol/symbol-secret-lock.ts`](/Users/utsu/local-repository/symbol-eth-erc20-cross-chain-swap/src/symbol/symbol-secret-lock.ts)
-- [`src/symbol/symbol-secret-proof.ts`](/Users/utsu/local-repository/symbol-eth-erc20-cross-chain-swap/src/symbol/symbol-secret-proof.ts)
-- [`contracts/EtcErc20Htlc.sol`](/Users/utsu/local-repository/symbol-eth-erc20-cross-chain-swap/contracts/EtcErc20Htlc.sol)
+- [`src/app/create-swap.ts`](/Users/utsu/local-repository/symbol-polygon-jpyc-cross-chain-swap/src/app/create-swap.ts)
+- [`src/app/run-watchers.ts`](/Users/utsu/local-repository/symbol-polygon-jpyc-cross-chain-swap/src/app/run-watchers.ts)
+- [`src/evm/client.ts`](/Users/utsu/local-repository/symbol-polygon-jpyc-cross-chain-swap/src/evm/client.ts)
+- [`src/symbol/symbol-secret-lock.ts`](/Users/utsu/local-repository/symbol-polygon-jpyc-cross-chain-swap/src/symbol/symbol-secret-lock.ts)
+- [`src/symbol/symbol-secret-proof.ts`](/Users/utsu/local-repository/symbol-polygon-jpyc-cross-chain-swap/src/symbol/symbol-secret-proof.ts)
+- [`contracts/PolygonJpycHtlc.sol`](/Users/utsu/local-repository/symbol-polygon-jpyc-cross-chain-swap/contracts/PolygonJpycHtlc.sol)
 
 ## Security Notes
 
