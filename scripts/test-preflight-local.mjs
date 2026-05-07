@@ -12,6 +12,13 @@ mkdirSync(home, { recursive: true });
 mkdirSync(xdgCache, { recursive: true });
 mkdirSync(hardhatCache, { recursive: true });
 
+function parseJsonPayload(stdout) {
+  const trimmed = stdout.trim();
+  const objectStart = trimmed.lastIndexOf('\n{');
+  const jsonText = objectStart >= 0 ? trimmed.slice(objectStart + 1) : trimmed;
+  return JSON.parse(jsonText);
+}
+
 const result = spawnSync(
   'node',
   ['scripts/run-preflight-polygon.mjs', '--network', 'hardhatMainnet', '--deploy-mock-token', '--amount', '500000000000000000'],
@@ -37,7 +44,7 @@ if (result.status !== 0) {
   process.exit(result.status ?? 1);
 }
 
-const payload = JSON.parse(result.stdout);
+const payload = parseJsonPayload(result.stdout);
 assert.equal(payload.ok, true);
 assert.equal(payload.network, 'hardhatMainnet');
 assert.equal(payload.bytecodeMatches, true);
@@ -85,7 +92,7 @@ if (noWarningResult.status !== 0) {
   process.exit(noWarningResult.status ?? 1);
 }
 
-const noWarningPayload = JSON.parse(noWarningResult.stdout);
+const noWarningPayload = parseJsonPayload(noWarningResult.stdout);
 assert.equal(noWarningPayload.ok, true);
 assert.deepEqual(noWarningPayload.warnings, []);
 assert.match(noWarningResult.stderr, /PREFLIGHT_WARNINGS count=0 highest_severity=none/);
@@ -115,7 +122,7 @@ if (missingMetadataResult.status !== 0) {
   process.exit(missingMetadataResult.status ?? 1);
 }
 
-const missingMetadataPayload = JSON.parse(missingMetadataResult.stdout);
+const missingMetadataPayload = parseJsonPayload(missingMetadataResult.stdout);
 assert.equal(missingMetadataPayload.ok, true);
 assert.equal(missingMetadataPayload.tokenName, null);
 assert.equal(missingMetadataPayload.tokenSymbol, null);

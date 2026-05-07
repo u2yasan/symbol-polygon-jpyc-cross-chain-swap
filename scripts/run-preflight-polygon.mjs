@@ -152,7 +152,10 @@ function parseArgs(argv) {
 }
 
 function parsePreflightPayload(stdout) {
-  return JSON.parse(stdout);
+  const trimmed = stdout.trim();
+  const objectStart = trimmed.lastIndexOf('\n{');
+  const jsonText = objectStart >= 0 ? trimmed.slice(objectStart + 1) : trimmed;
+  return JSON.parse(jsonText);
 }
 
 function writeEnvFile(path, payload) {
