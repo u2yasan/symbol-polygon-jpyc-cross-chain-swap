@@ -1,6 +1,6 @@
-# Symbol ETC ERC20 Atomic Swap MVP
+# Symbol ETC ERC20 Cross-Chain Swap MVP
 
-Minimal atomic swap proof of concept for:
+Minimal cross-chain swap proof of concept for:
 
 - Symbol `SecretLockTransaction`
 - Symbol `SecretProofTransaction`

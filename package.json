@@ -1,8 +1,8 @@
 {
-  "name": "symbol-etc-erc20-atomic-swap",
+  "name": "symbol-etc-erc20-cross-chain-swap",
   "version": "0.1.0",
   "private": true,
-  "description": "Minimal Symbol <-> ETC ERC20 atomic swap MVP using TypeScript and an EVM HTLC contract",
+  "description": "Minimal Symbol <-> ETC ERC20 cross-chain swap MVP using TypeScript and an EVM HTLC contract",
   "type": "module",
   "scripts": {
     "build": "tsc -p tsconfig.json",
